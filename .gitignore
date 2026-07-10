@@ -1,0 +1,25 @@
+.Renviron
+.Rhistory
+.RData
+.Rproj.user/
+renv/library/
+renv/staging/
+
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+.DS_Store
+
+# Raw/processed pulls are regenerable via the R/ pipeline and can be large;
+# keep directory structure but not contents.
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Copyrighted working paper with no stated open-license terms -- kept local
+# for reference only, not redistributed via this public repo. (Contrast
+# misc/burnham 2024.pdf, which is CC-BY and fine to publish.)
+misc/carpenter et al working paper.pdf

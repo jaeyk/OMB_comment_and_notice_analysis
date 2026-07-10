@@ -1,0 +1,10 @@
+{
+  "built_at": "20260710T003257Z",
+  "random_seed": 20260709,
+  "high_leverage_min_n": 50,
+  "target_margin_of_error": 0.07,
+  "target_n_random_sample": 196,
+  "n_tier_high_leverage": 11,
+  "n_tier_random_sample": 196,
+  "n_total": 207
+}

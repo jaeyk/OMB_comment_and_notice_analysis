@@ -1,0 +1,34 @@
+# Task 2 codebook: 19 key debate points
+
+Reference taxonomy for coding comment arguments in the "primary arguments for and against" analysis (see [README.md](../README.md), Task 2).
+
+**Source:** Elizabeth Ginexi, ["Summary of Key Changes in OMB's Proposed..."](https://elizabethginexi.substack.com/p/summary-of-key-changes-in-ombs-proposed), Substack. This is a secondary, opposition-framed summary of docket OMB-2026-0034 — useful as a starting set of categories, not as ground truth. Cross-check the cited 2 CFR 200 section against the actual NPRM text before relying on a category for precise claims, and see the "Using this codebook" notes at the bottom.
+
+| # | Label | Section | What it covers | Framing in source |
+| --- | --- | --- | --- | --- |
+| 1 | Political control of grant awards | §200.205 | Political appointees conduct mandatory "pre-issuance review" of discretionary grants; can block awards on listed topics; awards must advance presidential priorities | Concern: political veto over science |
+| 2 | Peer review loses binding status | §200.205(d) | Peer review recommendations become advisory, not determinative; appointees can override without cause | Impact: dismantles merit-based review system (NIH/NSF/DOE/NASA) |
+| 3 | "Gold standard science" undefined test | §200.205 | Grants must show compliance with an undefined standard tied to Executive Order 14303 | Concern: undefined criteria enable discretion based on political alignment |
+| 4 | Mid-award grant termination | §200.340 | Agencies can terminate active grants if "inconsistent with program goals or agency priorities," no fraud finding required | Problem: undermines multi-year research commitments |
+| 5 | DEI and gender research restrictions | §200.300 | Prohibits funding DEI activities, "gender ideology"-related work, or gender transition assistance for under-19s, government-wide | Issue: affects research using separate funding streams for this work |
+| 6 | International collaboration limits | §200.220 | Bars funds (including indirect costs) for collaboration with "covered foreign countries"/affiliated entities, beyond China alone | Concern: disrupts climate, astrophysics, genomics, epidemiology partnerships |
+| 7 | Domestic-first research framework | §200.202(e) | International R&D elements require affirmative justification; foreign-entity awards need senior appointee approval | Impact: reverses standard collaborative practice |
+| 8 | Organizational affiliation disqualification | §200.206 | Applicants can be denied for membership in organizations "advocating government overthrow" or "undermining safety/national security" | Risk: broad framing could chill civil rights/environmental/public health advocacy ties |
+| 9 | E-Verify mandate | §200.303 | All recipients/subrecipients must enroll in DHS E-Verify; must report Final Nonconfirmations | Burden: administrative complexity; risk to institutions employing foreign researchers |
+| 10 | OMB direct binding authority | — | OMB guidance in 2 CFR Subtitle A becomes binding regulation government-wide, effective 2026-10-01 | Consequence: agencies lose flexibility to shield programs via their own implementing rules |
+| 11 | Conference attendance pre-approval | §200.432 | Conference costs require express agency pre-approval, written into award terms in advance | Impact: political gatekeeping of professional community access |
+| 12 | Professional membership restrictions | §200.454 | Memberships require prior written approval and must be "necessary"; journal subscriptions categorically unallowable; advocacy memberships prohibited | Concern: restricts access to scientific literature and networks |
+| 13 | Publication costs presumptively unallowable | §200.461 | Journal fees, article processing charges, open-access fees unallowable by default, case-by-case pre-approval required | Conflict: tension with 2022 OSTP open-access mandates |
+| 14 | Public communication restricted | §200.421 | Public relations costs unallowable unless statutorily required | Effect: limits researchers communicating findings to public/press |
+| 15 | Issue advocacy prohibition | §200.450 | Bars funding messaging for/against "particular social, political, or public policy positions" unrelated to statutory objectives; bars voter registration / influencing state executives | Concern: could bar discussion of findings on climate/public health if framed as "divisive ideologies" |
+| 16 | Program goals must align with administration policies | §200.202 | Federal grant program goals must explicitly align with administration policies, embedded in regulatory text | Shift: solicitations structured around political agenda vs. scientific/statutory need |
+| 17 | Funding opportunity posting exemptions | §200.204 | Agency heads may exempt competitions from public Grants.gov posting for "national security risk" or "national interest" | Concern: broad language could move entire competitions outside public view |
+| 18 | Nonprofit eligibility restrictions | §200.202(d) | Agencies may restrict eligibility to specific IRS nonprofit categories | Potential: could exclude advocacy-affiliated scientific/civil-society orgs |
+| 19 | OMB institutional oversight authority | — | OMB gains authority to require agency reporting on specific award recipients over time | Departure: historically insulated function becomes subject to political oversight |
+
+## Using this codebook
+
+- **Multi-label, not single-label.** A single comment often invokes several of these points (e.g., peer review + international collaboration). Code as multi-label, not forced single-category.
+- **Track direction separately from topic.** Two comments can both invoke point 5 (DEI/gender research restrictions) — one arguing it protects taxpayer neutrality, another arguing it censors research. Code (topic, stance) pairs, not just topic presence.
+- **"Other" bucket is required.** Comments on procedural grounds (comment period length, agency process, drafting clarity) or substantive points outside this list should not be forced into one of the 19 — log them separately and revisit whether they warrant a 20th+ category if they recur.
+- **Pro-rule arguments are under-specified here.** Because the source list is written critically of the rule, it's better at cataloguing objections than at cataloguing the affirmative case for each provision (e.g., accountability rationale for #4, cost-control rationale for #12/#13). Build out the "for" side of each topic inductively from actual supportive comments rather than assuming the inverse of the "Concern" column.

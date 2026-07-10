@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:www.regulations.gov)",
+      "WebFetch(domain:elizabethginexi.substack.com)",
+      "WebSearch",
+      "WebFetch(domain:judgelord.github.io)",
+      "WebFetch(domain:github.com)",
+      "Bash(Rscript -e 'ip <- installed.packages\\(\\)[,1]; cat\\(paste\\(sort\\(ip\\), collapse=\", \"\\)\\)')",
+      "Bash(curl -s https://api.github.com/repos/judgelord/regulationsdotgov/commits/main)",
+      "Bash(Rscript -e 'remotes::install_github\\(\"judgelord/regulationsdotgov@cc454774a4e0c45e9a5983d46da7c38fc764be90\", upgrade = \"never\", quiet = TRUE\\); library\\(regulationsdotgov\\); cat\\(\"OK\\\\n\"\\); print\\(ls\\(\"package:regulationsdotgov\"\\)\\)')",
+      "Bash(Rscript -e ' *)",
+      "Bash(grep -iE '^\\\\s*\\(readr|digest|stringr|lubridate|tidyr\\)\\\\s*$')",
+      "Bash(sed -i '' 's/your_key_here,optional_second_key/DEMO_KEY/' .Renviron)",
+      "Bash(Rscript R/01_get_document.R)",
+      "Bash(Rscript -e 'cat\\(find.package\\(\"regulationsdotgov\"\\)\\)')",
+      "Read(//Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/library/regulationsdotgov/**)",
+      "Read(//Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/library/regulationsdotgov/R/**)",
+      "Bash(rm -f /tmp/smoke_test_04.R /tmp/smoke_test_04b.R)",
+      "Bash(rm -rf /private/tmp/claude-501/-Users-jaeyeonkim-Documents-OMB-comment-and-notice-analysis/64daae8c-d284-4200-83d6-15a8ca2e30da/scratchpad/regulationsdotgov)",
+      "Bash(rm -f .Renviron)",
+      "Bash(Rscript -e 'cat\\(\"keyring\" %in% installed.packages\\(\\)[,1]\\)')",
+      "Bash(Rscript -e 'install.packages\\(\"keyring\", repos = \"https://cloud.r-project.org\", quiet = TRUE\\)')",
+      "Bash(Rscript -e 'library\\(keyring\\); cat\\(backend_macos\\(\\)$name %||% \"keyring loaded OK\\\\n\"\\)')",
+      "Bash(Rscript -e 'library\\(keyring\\); print\\(default_backend\\(\\)\\)')"
+    ]
+  }
+}

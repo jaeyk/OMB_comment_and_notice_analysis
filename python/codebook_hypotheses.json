@@ -1,0 +1,126 @@
+{
+  "_comment": "Support/oppose entailment hypotheses for zero-shot stance classification (Burnham 2024 framing -- see docs/METHODS_NOTES.md). 'rule' is the overall rule-level hypothesis pair (Goal 1); 'topics' are the 19 codebook points (docs/CODEBOOK.md), each contributing its own hypothesis pair (Goal 2), which double as a validity check on the rule-level label. hypothesis_support/hypothesis_oppose are generated from 'description' by classify_stance.py's templates -- edit 'description' rather than the hypothesis fields directly, and re-run generation, to keep phrasing consistent.",
+
+  "rule": {
+    "label": "Overall rule",
+    "section": null,
+    "description": "OMB's proposed rule"
+  },
+
+  "topics": [
+    {
+      "id": 1,
+      "label": "Political control of grant awards",
+      "section": "200.205",
+      "description": "political appointees reviewing and blocking grant awards"
+    },
+    {
+      "id": 2,
+      "label": "Peer review loses binding status",
+      "section": "200.205(d)",
+      "description": "peer review being advisory instead of binding"
+    },
+    {
+      "id": 3,
+      "label": "\"Gold standard science\" undefined test",
+      "section": "200.205",
+      "description": "the undefined \"gold standard science\" requirement"
+    },
+    {
+      "id": 4,
+      "label": "Mid-award grant termination",
+      "section": "200.340",
+      "description": "agencies terminating grants mid-award without a fraud finding"
+    },
+    {
+      "id": 5,
+      "label": "DEI and gender research restrictions",
+      "section": "200.300",
+      "description": "restricting funding for DEI and gender-related research"
+    },
+    {
+      "id": 6,
+      "label": "International collaboration limits",
+      "section": "200.220",
+      "description": "limiting international research collaboration"
+    },
+    {
+      "id": 7,
+      "label": "Domestic-first research framework",
+      "section": "200.202(e)",
+      "description": "requiring extra approval for international research funding"
+    },
+    {
+      "id": 8,
+      "label": "Organizational affiliation disqualification",
+      "section": "200.206",
+      "description": "disqualifying applicants based on organizational affiliations"
+    },
+    {
+      "id": 9,
+      "label": "E-Verify mandate",
+      "section": "200.303",
+      "description": "requiring E-Verify enrollment for grant recipients"
+    },
+    {
+      "id": 10,
+      "label": "OMB direct binding authority",
+      "section": null,
+      "description": "making OMB guidance legally binding"
+    },
+    {
+      "id": 11,
+      "label": "Conference attendance pre-approval",
+      "section": "200.432",
+      "description": "requiring pre-approval for conference travel costs"
+    },
+    {
+      "id": 12,
+      "label": "Professional membership restrictions",
+      "section": "200.454",
+      "description": "restricting professional membership and journal costs"
+    },
+    {
+      "id": 13,
+      "label": "Publication costs presumptively unallowable",
+      "section": "200.461",
+      "description": "making publication costs presumptively unallowable"
+    },
+    {
+      "id": 14,
+      "label": "Public communication restricted",
+      "section": "200.421",
+      "description": "restricting public communication costs"
+    },
+    {
+      "id": 15,
+      "label": "Issue advocacy prohibition",
+      "section": "200.450",
+      "description": "prohibiting issue-advocacy funding"
+    },
+    {
+      "id": 16,
+      "label": "Program goals must align with administration policies",
+      "section": "200.202",
+      "description": "requiring grant programs to align with administration policies"
+    },
+    {
+      "id": 17,
+      "label": "Funding opportunity posting exemptions",
+      "section": "200.204",
+      "description": "exempting funding competitions from public posting"
+    },
+    {
+      "id": 18,
+      "label": "Nonprofit eligibility restrictions",
+      "section": "200.202(d)",
+      "description": "restricting nonprofit eligibility for grants"
+    },
+    {
+      "id": 19,
+      "label": "OMB institutional oversight authority",
+      "section": null,
+      "description": "giving OMB oversight authority over grant recipients"
+    }
+  ]
+}

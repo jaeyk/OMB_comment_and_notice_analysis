@@ -1,0 +1,10 @@
+# Copy this file to .Renviron (gitignored) and fill in real values.
+# Get a key at https://open.gsa.gov/api/regulationsgov/
+# Multiple comma-separated keys let regulationsdotgov cycle through them
+# to manage per-key rate limits.
+REGULATIONS_GOV_API_KEYS=your_key_here,optional_second_key
+
+# Only needed for python/classify_stance_openai.py (the OpenAI-backed
+# alternative to the local NLI classifier in python/classify_stance.py).
+# Get a key at https://platform.openai.com/api-keys
+OPENAI_API_KEY=your_key_here
