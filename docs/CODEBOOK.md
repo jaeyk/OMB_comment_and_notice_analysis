@@ -25,6 +25,7 @@ Reference taxonomy for coding comment arguments in the "primary arguments for an
 | 17 | Funding opportunity posting exemptions | §200.204 | Agency heads may exempt competitions from public Grants.gov posting for "national security risk" or "national interest" | Concern: broad language could move entire competitions outside public view |
 | 18 | Nonprofit eligibility restrictions | §200.202(d) | Agencies may restrict eligibility to specific IRS nonprofit categories | Potential: could exclude advocacy-affiliated scientific/civil-society orgs |
 | 19 | OMB institutional oversight authority | — | OMB gains authority to require agency reporting on specific award recipients over time | Departure: historically insulated function becomes subject to political oversight |
+| 20 | Waste, fraud, and abuse protections | — | Framing that the rule "improve[s] protections against waste, fraud, or abuse" in federal grant spending | Support: a primary argument cited by supporters of the rule — added post-hoc (2026-07-12), not from the original Substack source; see "Recoding log" below |
 
 ## Using this codebook
 
@@ -32,6 +33,26 @@ Reference taxonomy for coding comment arguments in the "primary arguments for an
 - **Track direction separately from topic.** Two comments can both invoke point 5 (DEI/gender research restrictions) — one arguing it protects taxpayer neutrality, another arguing it censors research. Code (topic, stance) pairs, not just topic presence.
 - **"Other" bucket is required.** Comments on procedural grounds (comment period length, agency process, drafting clarity) or substantive points outside this list should not be forced into one of the 19 — log them separately and revisit whether they warrant a 20th+ category if they recur.
 - **Pro-rule arguments are under-specified here.** Because the source list is written critically of the rule, it's better at cataloguing objections than at cataloguing the affirmative case for each provision (e.g., accountability rationale for #4, cost-control rationale for #12/#13). Build out the "for" side of each topic inductively from actual supportive comments rather than assuming the inverse of the "Concern" column.
+
+## Recoding log (post-hoc review of `data/processed/classification_results.csv`)
+
+A colleague's review of an OpenAI-based classification run (see [`CLASSIFICATION_RESULTS.md`](CLASSIFICATION_RESULTS.md)) identified three phrase-based recoding rules, applied by [`R/15_recode_classification_results.R`](../R/15_recode_classification_results.R):
+
+1. **New topic #20, "Waste, fraud, and abuse protections"** (table above) — a primary argument cited by supporters, not present in the original 19-point list (expected, per the "pro-rule arguments are under-specified" note above — this list was built from an opposition-framed source). Detected via the phrase "waste, fraud, or/and abuse" (case-insensitive, comma-tolerant).
+2. **Topic #9 (E-Verify mandate) broadened** to also match "strengthening verification requirements" phrasing, not just literal "E-Verify" mentions — the same underlying provision (§200.303), described more casually.
+3. **Topic #19 (OMB institutional oversight authority) broadened** to match the general phrase "OMB oversight," wider than the original narrow Substack-sourced definition (OMB's specific new reporting-authority provision) — retained deliberately per the colleague's review, even though it's a broader usage than the source's own definition.
+
+**Stance for all three is tied to the comment's own overall `rule_stance`, not hardcoded to `[support]`** — checked empirically before implementing, since the recoding request was based on the premise that these phrases are characteristically used by supporters:
+
+| Rule | Distinct texts matched | Stance split |
+| --- | --- | --- |
+| Topic 20 (waste/fraud/abuse) | 341 | 217 support / 120 oppose / 4 mixed |
+| Topic 9 (verification requirements) | 191 | 189 support / 2 oppose |
+| Topic 19 (OMB oversight) | 19 | 18 oppose / 1 unclear / **0 support** |
+
+Topic 19's split is the reverse of "cited by supporters" — every matched comment found was an opponent warning about new OMB oversight authority (e.g. "the US will pay a heavy price if this new OMB oversight comes to pass"), not a supporter. The topic itself (OMB gaining oversight authority) is still correctly identified by the phrase; only the assumed stance direction was wrong, which is exactly why stance is tied to each comment's own `rule_stance` rather than hardcoded. Topic 20 is more mixed than expected too (a third of matches are opponents, likely critiquing the rule's stated justification rather than endorsing it). Topic 9 is the one rule where the original "cited by supporters" premise holds up well (189 of 191).
+
+Rows with `rule_stance == "unclear"` are left un-recoded for that topic (no valid support/oppose/mixed value to assign) and flagged in the output's `recode_notes` column instead of guessed.
 
 ## Task 3 codebook: organization type taxonomy
 

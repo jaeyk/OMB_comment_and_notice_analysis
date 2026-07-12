@@ -108,6 +108,52 @@ This is on top of the already-documented rate-limit-retry bug (see
 retrieve real comment text at all**, for comments with or without
 attachments, rate limit notwithstanding.
 
+## Known issue: some rows contain two (or more) unrelated comments concatenated together
+
+Found 2026-07-12 while investigating duplicate `example_comment_id` values in
+`data/processed/classification_results.csv` (see `docs/CLASSIFICATION_RESULTS.md`).
+**6 confirmed rows** in `comments_raw.csv` have a single `Comment` field whose
+text is actually two (in one case, three) different people's comments spliced
+together with no separator, usually mid-word:
+
+- `OMB-2026-0034-19395`, `-19396`, `-19397`, `-19398`, `-19403` — each is two
+  unrelated arguments appended end-to-end (e.g. `-19396`: a First Amendment/
+  viewpoint-discrimination argument glued directly to an unrelated organic-farmer
+  grant comment, cut off mid-word: "...how you percei" + "I am an owner/farmer...").
+- `OMB-2026-0034-1017` — messier: a **three-way splice** where an unrelated
+  paragraph was inserted *into the middle* of a sentence, not just appended at
+  the end. The row's full text is: `"...by maintaining the polit"` +
+  `"Please protect scientists in the U.S. from political influence. Eroding
+  trust..."` (a complete, unrelated paragraph) + `" independence of our
+  scientists from"` — the first and third fragments are two halves of one
+  sentence ("...maintaining the political independence of our scientists
+  from [something]") that the middle paragraph split apart.
+
+This is almost certainly a bulk-export artifact (e.g. a newline/quoting
+mishap merging two adjacent rows during the CSV export), not something
+introduced by any analysis in this repo — it's present in `comments_raw.csv`
+as provided.
+
+**A broader heuristic scan of all 51,055 rows was attempted** (looking for
+common comment-opening phrases — "I am," "This rule," "Please," etc. —
+appearing mid-text, immediately after a word that isn't in a system
+dictionary) and is **not reliable enough to be an exhaustive detector**: of
+258 flagged candidates, only the one case above (`OMB-2026-0034-1017`) was a
+genuine new find. The other 257 were false positives, dominated by one bug
+in the heuristic itself (~200: a properly-punctuated sentence ending in a
+closing quote, e.g. `...'Regulation for Federal Assistance.' This proposed
+change...`, misread as an unterminated fragment because the regex extracted
+the bare quote mark as the "word"), plus proper nouns/acronyms/modern words
+absent from the reference dictionary (PhD, USA, postdocs, anymore, place
+names, people's names, etc.).
+
+**Net effect: 6 of 51,055 rows (0.01%) are confirmed corrupted this way; the
+true prevalence beyond these 6 is an open question**, not zero and not
+precisely known — treat any single `comment_id`'s classification or text
+analysis as potentially describing more than one person's argument blended
+together, for an unknown (likely small) number of rows beyond the 6 listed
+here, until a more precise detection method or manual review is done.
+
 ## Recommendation
 
 Use `data/raw/comments_raw.csv` as the authoritative raw dataset rather than

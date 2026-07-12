@@ -35,7 +35,8 @@ Comments were *also* pulled via the [`regulationsdotgov`](https://github.com/jud
 | `R/12_length_and_citations.R` | Goal 3 descriptive: character count (effort proxy, per Wasow 2026) and citation-based sophistication (rule-section cites vs. other legal/procedural cites — adapted from Carpenter et al., see `docs/METHODS_NOTES.md`), by commenter type, raw and deduplicated. Produces Table 4 in [`docs/DATA_OVERVIEW.md`](docs/DATA_OVERVIEW.md). |
 | `R/13_organization_types.R` | Goal 3 descriptive: classifies the 349 distinct organizational commenters into a 10-type taxonomy (`docs/CODEBOOK.md`'s Task 3 section, via `docs/organization_type_lookup.csv`) and cross-tabs against length/effort/citations. Produces Table 5 in [`docs/DATA_OVERVIEW.md`](docs/DATA_OVERVIEW.md) and the join-ready deliverable `data/processed/commenter_classification.csv` (comment_id, commenter_type, org_type — tracked in git despite living under `data/processed/`, see `.gitignore`). |
 | `R/14_geographic_mentions.R` | Goal 3 descriptive: since the structured location columns are entirely blank (see below), checks whether individual comments mention a US state *by name in the comment text*, tallied by state and by Census region (`docs/state_region_lookup.csv`). Text-mention signal only, not confirmed residency. Produces Table 6 in [`docs/DATA_OVERVIEW.md`](docs/DATA_OVERVIEW.md). |
-| `R/run_pipeline.R` | Runs 01, 02, 04, 05 in order (03 is excluded — see above; 09/10/11/12/13/14 are manual/on-demand checks, not part of the regular pipeline). |
+| `R/15_recode_classification_results.R` | Recodes a colleague's classification run (`data/processed/classification_results.csv`, not tracked in git) per a post-hoc review — adds topic #20 and broadens topics #9/#19 (`docs/CODEBOOK.md`'s Recoding log), stance tied to each comment's own `rule_stance` rather than hardcoded. Writes `data/processed/classification_results_combined.csv` (original columns unchanged, recoded version in new `_recoded` columns alongside); see [`docs/CLASSIFICATION_RESULTS.md`](docs/CLASSIFICATION_RESULTS.md). |
+| `R/run_pipeline.R` | Runs 01, 02, 04, 05 in order (03 is excluded — see above; 09/10/11/12/13/14/15 are manual/on-demand checks, not part of the regular pipeline). |
 
 **Setup**: copy `.Renviron.example` to `.Renviron`, add a key from `open.gsa.gov/api/regulationsgov` (`.Renviron` is gitignored), then `Rscript R/run_pipeline.R` from the repo root.
 
@@ -190,7 +191,7 @@ docs/
   geographic_mentions_by_state.csv   # R/14 output (Table 6 source)
   geographic_mentions_by_region.csv  # R/14 output (Table 6 source)
 R/                                # extraction + analysis-input pipeline (see Data acquisition / Classification pipeline above)
-  00_setup.R … 14_geographic_mentions.R, run_pipeline.R
+  00_setup.R … 15_recode_classification_results.R, run_pipeline.R
 python/                           # stance/theme classification (Goal 1/2) -- see Classification pipeline above
   codebook_hypotheses.json       # support/oppose hypothesis text per codebook topic (local NLI backend)
   classify_stance.py             # local NLI backend
