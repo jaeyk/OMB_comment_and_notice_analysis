@@ -1,0 +1,13 @@
+commenter_type,rule_stance,n,pct,total_in_group
+anonymous,mixed,41,0.36,11484
+anonymous,oppose,11069,96.39,11484
+anonymous,support,91,0.79,11484
+anonymous,unclear,283,2.46,11484
+individual,mixed,94,0.25,38265
+individual,oppose,34331,89.72,38265
+individual,support,2781,7.27,38265
+individual,unclear,1059,2.77,38265
+organization,mixed,2,0.73,273
+organization,oppose,212,77.66,273
+organization,support,6,2.2,273
+organization,unclear,53,19.41,273

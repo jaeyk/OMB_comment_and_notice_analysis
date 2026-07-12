@@ -36,7 +36,9 @@ Comments were *also* pulled via the [`regulationsdotgov`](https://github.com/jud
 | `R/13_organization_types.R` | Goal 3 descriptive: classifies the 349 distinct organizational commenters into a 10-type taxonomy (`docs/CODEBOOK.md`'s Task 3 section, via `docs/organization_type_lookup.csv`) and cross-tabs against length/effort/citations. Produces Table 5 in [`docs/DATA_OVERVIEW.md`](docs/DATA_OVERVIEW.md) and the join-ready deliverable `data/processed/commenter_classification.csv` (comment_id, commenter_type, org_type — tracked in git despite living under `data/processed/`, see `.gitignore`). |
 | `R/14_geographic_mentions.R` | Goal 3 descriptive: since the structured location columns are entirely blank (see below), checks whether individual comments mention a US state *by name in the comment text*, tallied by state and by Census region (`docs/state_region_lookup.csv`). Text-mention signal only, not confirmed residency. Produces Table 6 in [`docs/DATA_OVERVIEW.md`](docs/DATA_OVERVIEW.md). |
 | `R/15_recode_classification_results.R` | Recodes a colleague's classification run (`data/processed/classification_results.csv`, not tracked in git) per a post-hoc review — adds topic #20 and broadens topics #9/#19 (`docs/CODEBOOK.md`'s Recoding log), stance tied to each comment's own `rule_stance` rather than hardcoded. Writes `data/processed/classification_results_combined.csv` (original columns unchanged, recoded version in new `_recoded` columns alongside); see [`docs/CLASSIFICATION_RESULTS.md`](docs/CLASSIFICATION_RESULTS.md). |
-| `R/run_pipeline.R` | Runs 01, 02, 04, 05 in order (03 is excluded — see above; 09/10/11/12/13/14/15 are manual/on-demand checks, not part of the regular pipeline). |
+| `R/16_join_recoded_classification.R` | Propagates the distinct-text classification (both original and recoded topics) onto every raw comment sharing that text, joins commenter/org type. Excludes the 10 duplicate-Document-ID comment_ids explicitly (see `docs/DATA_DICTIONARY.md`). Writes `data/processed/classification_joined_raw.csv` (not tracked in git). |
+| `R/17_stance_topic_figures.R` | Builds the stance-by-commenter-type bar chart and the two (original vs. recoded) topic-by-commenter-type heatmaps, plus their source tables. Tracked under `outputs/classification_results/` (small aggregates, unlike the large per-comment files upstream). See [`docs/CLASSIFICATION_RESULTS.md`](docs/CLASSIFICATION_RESULTS.md)'s Findings section. |
+| `R/run_pipeline.R` | Runs 01, 02, 04, 05 in order (03 is excluded — see above; 09 through 17 are manual/on-demand checks, not part of the regular pipeline). |
 
 **Setup**: copy `.Renviron.example` to `.Renviron`, add a key from `open.gsa.gov/api/regulationsgov` (`.Renviron` is gitignored), then `Rscript R/run_pipeline.R` from the repo root.
 
@@ -48,11 +50,14 @@ Notes from actually running this against the live API (regulations.gov's `DEMO_K
 - **`get_commentsOnId()` pagination is real and correct.** It loops internally, re-windowing by `lastModifiedDate` past the API's normal 500-record page cap, so `R/02` does not need to paginate manually.
 - **`get_comment_details()`'s rate-limit retry is broken.** Confirmed by triggering a live 429: it references an undefined `api_key` variable in its retry branch, so a rate-limited call throws `object 'api_key' not found` instead of backing off — and because that error is swallowed by the function's own outer `tryCatch`, once you're rate-limited the rest of a batch fails almost instantly with no pause, silently dropping those comment ids. `R/01` and `R/03` work around this with their own retry/pacing (small batches, inter-batch sleep) and resumability (each comment is cached to its own file, so a rerun only fetches what's still missing) rather than trusting the package's internal retry.
 - **`get_comment_details()` is also broken independent of rate limits, for essentially all real comments.** Its internal `extract_attrs()` calls `tidyr::nest()` unconditionally on a document-only attribute (`fileFormats`) that's `NULL` for ordinary comments, and `tidyr::nest(NULL)` throws rather than skipping. Found while pulling a 2-comment live sample for `docs/DATA_DICTIONARY.md`. This is why `data/raw/comments_raw.csv` (see above) is the primary data source rather than `R/03`'s output.
-- **Attachment file download/text extraction is out of scope for this pipeline.** The CSV's `Attachment Files` column has URLs but not content; comments with no `Comment` text likely carry their substantive argument only in an attachment (1,712 of 51,055 rows have one) — treat that as a known gap, not a silent exclusion, until a follow-on attachment-processing step is added.
+- **Attachment file download/text extraction is not yet part of this pipeline, but is in progress (as of 2026-07-13, see `docs/CLASSIFICATION_RESULTS.md`'s Run details).** The CSV's `Attachment Files` column has URLs but not content; comments with no `Comment` text likely carry their substantive argument only in an attachment (1,712 of 51,055 rows have one) — a confirmed, not hypothetical, gap: a full manual read of all 53 organization comments classified `unclear` (`CLASSIFICATION_RESULTS.md`) found the large majority were pure "see attached" boilerplate with the real argument in an unextracted PDF.
+- **10 `Document ID` values are duplicated across two entirely separate, complete comments** (`OMB-2026-0034-19395` through `-19404`) — two different people's real submissions sharing one id, not text corruption (confirmed by checking the raw CSV directly; an earlier diagnosis mistook this for concatenated text due to a `cat()` display artifact). Separately, one row (`OMB-2026-0034-1017`) genuinely does have spliced-together text within a single cell. `comment_id` is not a reliable unique key for the 10 duplicated values — see `docs/DATA_DICTIONARY.md`'s two "Known issue" sections for detail and how this project's scripts (e.g. `R/16_join_recoded_classification.R`) handle it (excluded explicitly from id-keyed joins, not guessed).
 
 ## Classification pipeline (Goal 1 / Goal 2)
 
 Stance and theme classification (see Objectives below, and the methodology in [`docs/METHODS_NOTES.md`](docs/METHODS_NOTES.md)) is implemented as an R → Python → R handoff. There are two interchangeable Python classification backends (both read `R/05`'s output and produce output `R/06` can join back the same way); **OpenAI is primary**, the local NLI model is the secondary/fallback plan.
+
+**A colleague independently ran a full OpenAI classification** over this docket (~8 hours, ~$50, `gpt-5-mini` — see [`docs/CLASSIFICATION_RESULTS.md`](docs/CLASSIFICATION_RESULTS.md)) ahead of this repo's own pipeline finishing a full run. That doc covers the run's structure, a post-hoc recoding (`R/15`–`R/17`, new topic #20 plus broadened topics #9/#19 — see `docs/CODEBOOK.md`'s Recoding log), the stance/theme findings (tables + figures in `outputs/classification_results/`), and the data-quality issues found along the way (duplicate Document IDs, the attachment-text gap). Treat it as a parallel, real analysis of this docket, not just a pipeline test.
 
 ### Primary: OpenAI (in-context classification)
 
@@ -191,7 +196,7 @@ docs/
   geographic_mentions_by_state.csv   # R/14 output (Table 6 source)
   geographic_mentions_by_region.csv  # R/14 output (Table 6 source)
 R/                                # extraction + analysis-input pipeline (see Data acquisition / Classification pipeline above)
-  00_setup.R … 15_recode_classification_results.R, run_pipeline.R
+  00_setup.R … 17_stance_topic_figures.R, run_pipeline.R
 python/                           # stance/theme classification (Goal 1/2) -- see Classification pipeline above
   codebook_hypotheses.json       # support/oppose hypothesis text per codebook topic (local NLI backend)
   classify_stance.py             # local NLI backend
@@ -205,6 +210,14 @@ misc/
 outputs/                          # task 1/2 results, written by R/06
   stance_summary/
   theme_summary/
+  classification_results/         # R/17 output -- tables + figures from the colleague's classification run (docs/CLASSIFICATION_RESULTS.md)
+    stance_by_commenter_type.csv
+    topic_by_commenter_type_original.csv
+    topic_by_commenter_type_recoded.csv
+    figures/
+      stance_by_commenter_type.png
+      topic_by_commenter_type_original.png
+      topic_by_commenter_type_recoded.png
 .Renviron.example                 # template for API key env vars (actual .Renviron gitignored)
 .gitignore                        # excludes .Renviron and data/{raw,processed} contents
 renv.lock                         # not yet generated — pinned R package versions, incl. regulationsdotgov commit SHA

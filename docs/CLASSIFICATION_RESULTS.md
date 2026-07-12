@@ -6,12 +6,10 @@ Documents `data/processed/classification_results.csv` — a full stance/theme cl
 
 ## Run details
 
-**TODO**: fill in —
-
-- Exact script/version used to generate this (if not `python/classify_stance_openai.py` as committed, note what differs — the column shape below doesn't exactly match that script's documented output, so this was likely a modified/teammate version)
-- Model name + version (e.g. `gpt-5-mini`) and run date, per the project's "Deterministic classification" reproducibility requirement (README)
-- Whether/how the hypothesis wording or prompt differs from `python/codebook_hypotheses.json`
-- Cost incurred, if tracked
+- **Model**: `gpt-5-mini`, per the project's "Deterministic classification" reproducibility requirement (README).
+- **Runtime / cost**: ~8 hours, ~$50 in OpenAI API costs for the initial classification run.
+- **Attachment/PDF text is not included in this run.** Comments whose webform text is exclusively non-meaningful boilerplate ("see attached," and equivalent variants) were **excluded pre-classification** rather than sent to the model with no real content to classify — this is the explanation for a chunk of the "167 missing texts" noted below, not an unexplained gap. A separate effort is in progress (as of 2026-07-13) to pull the referenced PDFs and add their extracted text to the classification — once that lands, this section should be updated with the combined run's details, and the "excluded as non-meaningful" texts noted below should get real classifications instead of being absent.
+- **TODO**: exact script/version if not `python/classify_stance_openai.py` as committed (the column shape doesn't exactly match that script's documented output, so this was likely a modified/teammate version), hypothesis/prompt wording if it differs from `python/codebook_hypotheses.json`, and the run date.
 
 ## File structure
 
@@ -30,9 +28,9 @@ One row per **distinct comment text** (not one row per raw comment — see "Comb
 
 ## Quick facts (computed directly from the file, 2026-07-12)
 
-- **44,060 rows** — vs. **44,227** unique texts in `data/processed/unique_texts_for_stance.csv` (this project's own dedup pass over the same underlying `comments_raw.csv`). **167 unique texts have no classification here.** Checked directly (2026-07-12), and it's not one clean explanation:
-  - **26 of 167 are trivially short** ("See attached," "see attached file," etc.) — plausibly skipped intentionally or by an API/length filter. This bucket includes the single **767-copy "See attached file(s)" cluster** (the docket's second-largest duplicate group after the 2,383-copy pro-rule letter) — so while only 1 *distinct text* is affected here, it's 767 *raw comments*.
-  - **99 of 167 are substantial** (≥200 characters, up to ~4,958) — **not explained by length at all**. Something else caused these to be skipped (API failure, rate limit, an incomplete/interrupted run, an unrelated filter). **TODO**: check whatever run log/checkpoint this pipeline kept; don't assume these 99 are a safe omission without checking.
+- **44,060 rows** — vs. **44,227** unique texts in `data/processed/unique_texts_for_stance.csv` (this project's own dedup pass over the same underlying `comments_raw.csv`). **167 unique texts have no classification here.** Checked directly (2026-07-12); two different explanations, not one:
+  - **26 of 167 are trivially short** ("See attached," "see attached file," etc.) — **confirmed (2026-07-13), not just plausible**: these are exactly the "exclusively non-meaningful text" comments the Run details section above describes being excluded on purpose, not an API failure or incomplete run. This bucket includes the single **767-copy "See attached file(s)" cluster** (the docket's second-largest duplicate group after the 2,383-copy pro-rule letter) — so while only 1 *distinct text* is affected here, it's 767 *raw comments*. Expect these to gain real classifications once the in-progress PDF-extraction effort lands.
+  - **99 of 167 are substantial** (≥200 characters, up to ~4,958) — **still not explained by length, and not covered by the "non-meaningful text" exclusion**, since that only applies to boilerplate-only comments. Something else caused these 99 specifically to be skipped. **TODO**: check whatever run log/checkpoint this pipeline kept; don't assume these are a safe omission without checking.
   - Sum of `n_comments_with_this_text` across all 167 missing: **1,005 raw comments** affected in total.
 - `rule_stance` distribution (**by distinct text, not raw comment count** — see Table 2's raw-vs-dedup distinction in `DATA_OVERVIEW.md` before treating this as "X% of comments oppose"):
 
@@ -55,26 +53,16 @@ One row per **distinct comment text** (not one row per raw comment — see "Comb
 
   **TODO**: decide how to handle the 29 internally-inconsistent rows and the 1,124 topic-less long comments before treating Goal 2 theme frequencies as final.
 
-## ⚠️ Data-quality issue found and diagnosed: 5 duplicated `example_comment_id` values
+## ⚠️ Data-quality issue found and diagnosed: duplicated `example_comment_id` values
 
-5 `example_comment_id` values each appear on **two different rows** (two different `text_hash`/distinct texts assigned the same representative comment id):
+**Correction (2026-07-13): an earlier version of this section misdiagnosed the root cause as "concatenated text within a single row." It is not** — that was an artifact of printing two separate R character-vector elements through a single `cat()` call, which joins them with a space and makes two distinct rows look like one garbled one. Checked properly against the raw CSV directly: **10 comment_ids in `comments_raw.csv` (`OMB-2026-0034-19395` through `-19404`, a contiguous block, confirmed via an exhaustive scan of all 51,055 `Document ID` values) are each duplicated across exactly 2 separate, complete, uncorrupted rows** — two different people's real submissions sharing one Document ID (e.g. `-19395` has one full comment from "Michael Randolph" and a second, entirely unrelated full comment from "Michael Rosenfeld"). Full write-up: `docs/DATA_DICTIONARY.md`'s "Known issue: 10 comment_ids are duplicated."
 
-| example_comment_id | row A text_hash | row A n_topics_invoked | row B text_hash | row B n_topics_invoked |
-| --- | --- | --- | --- | --- |
-| OMB-2026-0034-19395 | 0f7c20536595334d | 1 | 715453ed43f802e6 | 5 |
-| OMB-2026-0034-19396 | 20edce32db5c4547 | 1 | a3aff23470802c81 | 0 |
-| OMB-2026-0034-19397 | 3b0bf28024f157d2 | 3 | 23abd8e2e3f04a1f | 2 |
-| OMB-2026-0034-19398 | 0b9c2395b23e926b | 1 | b8692aef1b2c6f27 | 2 |
-| OMB-2026-0034-19403 | 1631257dde9c6aa1 | 2 | b66420180766ec8c | 1 |
+Separately, `OMB-2026-0034-1017` **is** a genuine single-row text corruption (confirmed directly, not a `cat()` artifact) — a three-way splice where an unrelated paragraph was inserted into the middle of a sentence, within one comment_id's `Comment` field. See `docs/DATA_DICTIONARY.md`'s second "Known issue" section for detail. This is a different bug from the 10 duplicate ids above, not another instance of it.
 
-**Root cause found (2026-07-12), and it's upstream of both classification pipelines**: checked the actual raw `Comment` text for all 5 comment ids directly against `comments_raw.csv`. **Every one of them is two entirely unrelated comments concatenated into a single row, with no separator** — e.g. `OMB-2026-0034-19395`'s raw text reads "...The changes you propose appear to h**These proposed changes will destroy science**..." (cut off mid-word, then a second, unrelated argument starts immediately). Same pattern in all 5: `19396` (a First Amendment/viewpoint-discrimination argument glued to an unrelated organic-farmer grant comment), `19397` (a researcher's comment glued to an unrelated "Re: Docket USDA_FRDOC_0001" comment), `19398` (a NASA/space-exploration comment glued to a separate science-values comment), `19403` (a UC San Diego oncologist tribute glued to an unrelated "Do not pass this rule!!" comment).
+**Practical implications for this file**:
 
-**This is a `comments_raw.csv` data-quality bug, not a bug in either classification pipeline.** Whatever run produced `classification_results.csv` handled it reasonably — it detected two distinct arguments in the merged text and classified them separately, both correctly tagged with the one `comment_id` available for that row (since the raw CSV only has one row, one id, for what is genuinely two people's comments). The row-level output isn't wrong; the input it was given was already corrupted upstream.
-
-**Practical implications**:
-
-- A naive join on `example_comment_id` → `comment_id` will double-match these 5 raw comments — pick one row or handle both explicitly, don't silently take "the first match."
-- **Broader scan done (2026-07-12) — resolved to "6 confirmed, true total unknown," not "5 total."** A heuristic pass over all 51,055 `comments_raw.csv` rows found one more genuine case, `OMB-2026-0034-1017` (a messier 3-way splice, an unrelated paragraph inserted mid-sentence rather than appended at the end) — but the heuristic itself proved unreliable as an exhaustive detector (257 of 258 flagged candidates were false positives). Full writeup, including why the scan isn't trustworthy beyond what it already found: `docs/DATA_DICTIONARY.md`'s "Known issue: some rows contain two (or more) unrelated comments concatenated together." Treat the true prevalence as an open question, not "just these 6."
+- A naive join on `example_comment_id` → `comment_id` will double-match the 10 duplicate-id comments — `R/16_join_recoded_classification.R` handles this by excluding all 10 from id-keyed joins explicitly (see that script's comments), rather than arbitrarily picking one row.
+- A broader heuristic scan of all 51,055 rows for the `OMB-2026-0034-1017`-style splice pattern found no other confirmed cases (258 candidates flagged, 257 were false positives — see `DATA_DICTIONARY.md`) — but the heuristic's poor precision means the true prevalence of that specific bug beyond this one row is still an open question, not resolved to zero.
 
 ## Combining with the rest of this project's data
 
@@ -94,7 +82,7 @@ Because this file has one row per **distinct text** (like this project's own `R/
 
 ## Recoding (2026-07-12)
 
-A colleague's review of this run's output identified three phrase-based recoding rules — full rationale, exact patterns, and the empirical stance-split findings that shaped the design are in [`CODEBOOK.md`](CODEBOOK.md)'s "Recoding log" section (added there since it's about the topic taxonomy, not this specific run). Applied by [`R/15_recode_classification_results.R`](../R/15_recode_classification_results.R), which reads the **full, untruncated** comment text via `example_comment_id` → `comment_id` (not this file's own `preview` column, truncated at 5,000 characters) and writes a new file, leaving `classification_results.csv` itself untouched:
+Maria's review of this run's output identified three phrase-based recoding rules — full rationale, exact patterns, and the empirical stance-split findings that shaped the design are in [`CODEBOOK.md`](CODEBOOK.md)'s "Recoding log" section (added there since it's about the topic taxonomy, not this specific run). Applied by [`R/15_recode_classification_results.R`](../R/15_recode_classification_results.R), which reads the **full, untruncated** comment text via `example_comment_id` → `comment_id` (not this file's own `preview` column, truncated at 5,000 characters) and writes a new file, leaving `classification_results.csv` itself untouched:
 
 - **New topic #20** ("Waste, fraud, and abuse protections") — 341 distinct texts matched (2,738 raw comments via `n_copies`).
 - **Topic #9 broadened** (verification-requirements phrasing) — 84 distinct texts newly added (92 raw comments); the other matches already had topic 9 coded by the original run.
@@ -106,4 +94,45 @@ A colleague's review of this run's output identified three phrase-based recoding
 
 ## Findings
 
-**TODO**: your write-up of what this classification run actually shows for Goal 1 (stance) and Goal 2 (theme × stance), once the issues above are resolved. Should incorporate the recoded topics (20, and broadened 9/19) once you've reviewed `classification_results_combined.csv`'s `topics_invoked_recoded` column.
+Built by [`R/16_join_recoded_classification.R`](../R/16_join_recoded_classification.R) (propagates the distinct-text classification onto every raw comment, joins commenter type) and [`R/17_stance_topic_figures.R`](../R/17_stance_topic_figures.R) (tables + figures). Tables and figures are tracked in git under `outputs/classification_results/` (small aggregates — unlike the large per-comment classification files, which stay untracked). Base: 50,022 of 51,047 text-bearing raw comments (the 167 unclassified distinct texts and the 10 duplicate-Document-ID comment_ids — see known issues above — are excluded; both are small enough not to change the overall picture).
+
+### Stance by commenter type
+
+![Stance by commenter type](../outputs/classification_results/figures/stance_by_commenter_type.png)
+
+| Commenter type | n | % oppose | % support | % mixed | % unclear |
+| --- | --- | --- | --- | --- | --- |
+| Individual | 38,265 | 89.72% | 7.27% | 0.25% | 2.77% |
+| Anonymous | 11,484 | 96.39% | 0.79% | 0.36% | 2.46% |
+| Organization | 273 | 77.66% | 2.20% | 0.73% | **19.41%** |
+
+Raw source: [`stance_by_commenter_type.csv`](../outputs/classification_results/stance_by_commenter_type.csv).
+
+**Reading this**: opposition dominates every commenter type — "no surprise, the majority of comments oppose" (a collaborator's reaction on first seeing this table, worth recording as the plain-language headline before the more granular reads below). Two things stand out beyond that headline. First, individuals support the rule at a meaningfully higher rate (7.27%) than anonymous commenters (0.79%) despite both being non-institutional — consistent with the docket's known campaign structure (the single largest pro-rule form letter, 2,383 copies, is submitted with real names attached, not anonymously). Second, **organizations' "unclear" share (19.41%) is roughly 7-8x every other group's** — this is very likely the attachment confound documented elsewhere in this project (`DATA_OVERVIEW.md`'s Table 5, `METHODS_NOTES.md`'s Wasow section): organizations attach files at a much higher rate (51.7%, Table 3) than individuals/anonymous (~3%), and a webform entry that's just "see attached" gives the classifier no substantive text to assign a stance to. Read "organization support is low" cautiously for the same reason — some share of that 19.41% "unclear" is very likely support or oppose hiding in an unextracted PDF, not genuine ambivalence. A close read of all 53 organization "unclear" comments (2026-07-13) confirms this is real but only part of the story — see "Organization 'unclear' comments, read individually" below.
+
+### Organization "unclear" comments, read individually (2026-07-13)
+
+All 53 organization comments classified `unclear` were read directly (webform text + attachment URL where present), since the group is small enough for a full manual pass rather than a sample. The attachment confound (above) is real but is only part of the picture — four distinct patterns are mixed together under one label:
+
+1. **Genuine attachment-hidden stance (the majority, ~30+ of 53)** — pure boilerplate webform text ("Please see attached," "Comment uploaded on behalf of...") with zero substantive content; the real argument is in a PDF this pipeline doesn't have text for (e.g. Grantmakers in the Arts, Hellma USA, NTEA, SPIE, Stevens Institute, The Society of Thoracic Surgeons). This is the case the in-progress PDF-extraction effort (Run details, above) should resolve directly.
+2. **Legitimate "no stance" — comment-period extension requests, not about the rule's substance (~7 of 53)** — e.g. **Optica**'s webform text is a complete, substantive letter, but it's entirely a request for a 60-day extension, not a position on the rule. Same pattern for the Society for Healthcare Epidemiology of America (×2), Lawyers for Good Government, the National Association of State Boards of Geology, Southern Environmental Law Center. These are **correctly** unclear — there's no missing data here, they genuinely don't take a position. PDF extraction won't change these (the extension request *is* the full content), and they shouldn't be read as "attachment problem" cases.
+3. **Off-topic/genuinely neutral organizational statements (~3 of 53)** — Gardner Historical Museum and Wornall/Majors House Museums both describe an unrelated grant program, one explicitly stating it "does not take political sides"; correctly unclear.
+4. **At least one real classification miss** — **Vet Voice Foundation**'s webform text reads, in full: *"The Vet Voice Foundation comment **opposing** this draft rule is attached."* The stance is stated explicitly in the webform text itself; the classifier still returned `unclear`. This is a recall bug in the run, not a data-availability problem, and isn't fixed by attachment extraction — it needs a re-check of the classification itself.
+
+**Practical implication**: don't treat "attach PDF text and re-run" as a complete fix for the organization "unclear" rate — it should resolve category 1 (the majority) but won't touch categories 2-3 (correctly unclear) and won't catch category 4 (needs separate spot-checking, e.g. re-running organization `unclear` rows specifically and comparing).
+
+### Topics by commenter type (original vs. recoded classification)
+
+![Topic invocation rate by commenter type — original](../outputs/classification_results/figures/topic_by_commenter_type_original.png)
+
+![Topic invocation rate by commenter type — recoded](../outputs/classification_results/figures/topic_by_commenter_type_recoded.png)
+
+Raw sources: [`topic_by_commenter_type_original.csv`](../outputs/classification_results/topic_by_commenter_type_original.csv), [`topic_by_commenter_type_recoded.csv`](../outputs/classification_results/topic_by_commenter_type_recoded.csv).
+
+**Reading this**: "Political control of grant awards" (topic 1) and "Peer review non-binding" (topic 2) dominate for individuals and anonymous commenters alike (~63-66% and ~33% respectively) — the two most-invoked objections by a wide margin, both squarely in the opposition frame. Organizations invoke topic 1 less (45.05%) but "Mid-award grant termination" (topic 4) more (39.19% vs. ~25-28%) — a plausible institutional concern (multi-year grant continuity matters more to an organization managing active awards than to an individual commenter). The recoding's visible effect is small and localized to exactly the cells it targeted: topic 20 (new) appears at 7.03% for individuals but under 1% for anonymous/organization — consistent with the new topic's regex match being dominated by one large pro-rule form letter (see `CODEBOOK.md`'s Recoding log) that's submitted under real names, the same pattern noted in the stance table above. Topics 9 and 19 shifted by less than 0.3 percentage points anywhere — the original classification had already caught nearly all of what the recoding rules were designed to catch.
+
+### Caveats carried over from earlier sections (don't re-derive, just remember)
+
+- These are **distinct-text classifications propagated to raw comments**, not independently classified per raw comment — a single misclassified form letter affects every one of its `n_copies` raw comments at once.
+- The 1,153 QA-flagged rows (internal inconsistencies, topic-less long comments — "Quick facts" above) are included in these figures as-is, not excluded or corrected.
+- **TODO**: cross-check against `R/08_validate_stance.R`'s hand-labeled validation sample once available (see "Validation" section above) before treating these percentages as final.
