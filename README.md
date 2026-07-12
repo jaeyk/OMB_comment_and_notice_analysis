@@ -37,7 +37,7 @@ Comments were *also* pulled via the [`regulationsdotgov`](https://github.com/jud
 | `R/14_geographic_mentions.R` | Goal 3 descriptive: since the structured location columns are entirely blank (see below), checks whether individual comments mention a US state *by name in the comment text*, tallied by state and by Census region (`docs/state_region_lookup.csv`). Text-mention signal only, not confirmed residency. Produces Table 6 in [`docs/DATA_OVERVIEW.md`](docs/DATA_OVERVIEW.md). |
 | `R/15_recode_classification_results.R` | Recodes a colleague's classification run (`data/processed/classification_results.csv`, not tracked in git) per a post-hoc review — adds topic #20 and broadens topics #9/#19 (`docs/CODEBOOK.md`'s Recoding log), stance tied to each comment's own `rule_stance` rather than hardcoded. Writes `data/processed/classification_results_combined.csv` (original columns unchanged, recoded version in new `_recoded` columns alongside); see [`docs/CLASSIFICATION_RESULTS.md`](docs/CLASSIFICATION_RESULTS.md). |
 | `R/16_join_recoded_classification.R` | Propagates the distinct-text classification (both original and recoded topics) onto every raw comment sharing that text, joins commenter/org type. Excludes the 10 duplicate-Document-ID comment_ids explicitly (see `docs/DATA_DICTIONARY.md`). Writes `data/processed/classification_joined_raw.csv` (not tracked in git). |
-| `R/17_stance_topic_figures.R` | Builds the stance-by-commenter-type bar chart and the two (original vs. recoded) topic-by-commenter-type heatmaps, plus their source tables. Tracked under `outputs/classification_results/` (small aggregates, unlike the large per-comment files upstream). See [`docs/CLASSIFICATION_RESULTS.md`](docs/CLASSIFICATION_RESULTS.md)'s Findings section. |
+| `R/17_stance_topic_figures.R` | Builds the stance-by-commenter-type bar chart, the (original vs. recoded) topic-by-commenter-type heatmaps, and two more heatmaps split by each topic's own stance (oppose-only, support-only — the combined heatmap mostly just shows the oppose pattern since it dominates every group), plus their source tables. Tracked under `outputs/classification_results/` (small aggregates, unlike the large per-comment files upstream). See [`docs/CLASSIFICATION_RESULTS.md`](docs/CLASSIFICATION_RESULTS.md)'s Findings section. |
 | `R/run_pipeline.R` | Runs 01, 02, 04, 05 in order (03 is excluded — see above; 09 through 17 are manual/on-demand checks, not part of the regular pipeline). |
 
 **Setup**: copy `.Renviron.example` to `.Renviron`, add a key from `open.gsa.gov/api/regulationsgov` (`.Renviron` is gitignored), then `Rscript R/run_pipeline.R` from the repo root.
@@ -214,10 +214,14 @@ outputs/                          # task 1/2 results, written by R/06
     stance_by_commenter_type.csv
     topic_by_commenter_type_original.csv
     topic_by_commenter_type_recoded.csv
+    topic_by_commenter_type_recoded_oppose.csv   # topic invocation rate, oppose-stance invocations only
+    topic_by_commenter_type_recoded_support.csv  # topic invocation rate, support-stance invocations only
     figures/
       stance_by_commenter_type.png
       topic_by_commenter_type_original.png
       topic_by_commenter_type_recoded.png
+      topic_by_commenter_type_recoded_oppose.png
+      topic_by_commenter_type_recoded_support.png
 .Renviron.example                 # template for API key env vars (actual .Renviron gitignored)
 .gitignore                        # excludes .Renviron and data/{raw,processed} contents
 renv.lock                         # not yet generated — pinned R package versions, incl. regulationsdotgov commit SHA

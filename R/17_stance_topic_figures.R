@@ -109,6 +109,18 @@ parse_topic_ids <- function(s) {
   as.integer(str_match(entries, "^(\\d+)\\.")[, 2])
 }
 
+# Like parse_topic_ids, but also keeps each entry's own per-topic stance
+# (support/oppose/mixed), so heatmaps can be filtered to "only this topic's
+# oppose invocations" etc., not just topic presence regardless of stance.
+parse_topic_entries <- function(s) {
+  if (is.na(s) || trimws(s) == "") {
+    return(data.frame(topic_id = integer(0), topic_stance = character(0)))
+  }
+  entries <- str_split(s, ";\\s*")[[1]]
+  m <- str_match(entries, "^(\\d+)\\.\\s*.+?\\s*\\[(\\w+)\\]$")
+  data.frame(topic_id = as.integer(m[, 2]), topic_stance = m[, 3])
+}
+
 # Codebook labels (short form for axis labels) -- ids 1-19 from
 # docs/CODEBOOK.md's Task 2 table, 20 from the Recoding log addition.
 TOPIC_LABELS <- c(
@@ -132,6 +144,34 @@ build_topic_heatmap_table <- function(df, topics_col) {
     topic_id = unlist(topic_lists)
   )
   long$commenter_type <- df$commenter_type[long$row_idx]
+
+  group_totals <- df |>
+    dplyr::filter(!is.na(commenter_type)) |>
+    dplyr::count(commenter_type, name = "group_total")
+
+  long |>
+    dplyr::filter(!is.na(commenter_type)) |>
+    dplyr::count(commenter_type, topic_id, name = "n") |>
+    dplyr::left_join(group_totals, by = "commenter_type") |>
+    dplyr::mutate(
+      pct = round(100 * n / group_total, 2),
+      topic_label = TOPIC_LABELS[as.character(topic_id)]
+    )
+}
+
+# Same idea, but restricted to invocations where the TOPIC'S OWN stance
+# equals `stance_filter` (support/oppose) -- "sort by stance." The
+# denominator stays the full commenter-type group size (not the
+# stance-restricted subset), so oppose-only and support-only cells for the
+# same topic/group are directly comparable to each other and to the
+# unfiltered heatmap.
+build_topic_heatmap_table_by_stance <- function(df, topics_col, stance_filter) {
+  entry_lists <- purrr::map(df[[topics_col]], parse_topic_entries)
+  n_per_row <- purrr::map_int(entry_lists, nrow)
+  long <- dplyr::bind_rows(entry_lists)
+  long$row_idx <- rep(seq_len(nrow(df)), times = n_per_row)
+  long$commenter_type <- df$commenter_type[long$row_idx]
+  long <- long[long$topic_stance == stance_filter & !is.na(long$topic_stance), ]
 
   group_totals <- df |>
     dplyr::filter(!is.na(commenter_type)) |>
@@ -178,8 +218,27 @@ p2b <- plot_topic_heatmap(topic_table_recoded, "recoded classification")
 ggsave(file.path(fig_dir, "topic_by_commenter_type_original.png"), p2a, width = 8, height = 7, dpi = 200, bg = SURFACE_LIGHT)
 ggsave(file.path(fig_dir, "topic_by_commenter_type_recoded.png"), p2b, width = 8, height = 7, dpi = 200, bg = SURFACE_LIGHT)
 
+## === Figures 2c/2d: same heatmap, but "sorted by stance" -- one version
+## restricted to each topic's OPPOSE invocations, one to SUPPORT (recoded
+## classification only; mixed/unclear are too small a share to warrant
+## their own heatmap -- see docs/CLASSIFICATION_RESULTS.md) ===
+
+topic_table_recoded_oppose <- build_topic_heatmap_table_by_stance(d, "topics_invoked_recoded", "oppose")
+topic_table_recoded_support <- build_topic_heatmap_table_by_stance(d, "topics_invoked_recoded", "support")
+
+readr::write_csv(topic_table_recoded_oppose, file.path(out_dir, "topic_by_commenter_type_recoded_oppose.csv"))
+readr::write_csv(topic_table_recoded_support, file.path(out_dir, "topic_by_commenter_type_recoded_support.csv"))
+
+p2c <- plot_topic_heatmap(topic_table_recoded_oppose, "oppose-stance only")
+p2d <- plot_topic_heatmap(topic_table_recoded_support, "support-stance only")
+
+ggsave(file.path(fig_dir, "topic_by_commenter_type_recoded_oppose.png"), p2c, width = 8, height = 7, dpi = 200, bg = SURFACE_LIGHT)
+ggsave(file.path(fig_dir, "topic_by_commenter_type_recoded_support.png"), p2d, width = 8, height = 7, dpi = 200, bg = SURFACE_LIGHT)
+
 cat("Wrote tables to", out_dir, "\n")
 cat("Wrote figures to", fig_dir, ":\n")
 cat("  stance_by_commenter_type.png\n")
 cat("  topic_by_commenter_type_original.png\n")
 cat("  topic_by_commenter_type_recoded.png\n")
+cat("  topic_by_commenter_type_recoded_oppose.png\n")
+cat("  topic_by_commenter_type_recoded_support.png\n")
