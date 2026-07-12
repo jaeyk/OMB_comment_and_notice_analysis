@@ -29,9 +29,17 @@ Comments were *also* pulled via the [`regulationsdotgov`](https://github.com/jud
 | `R/03_get_comment_details.R` | `get_comment_details(id = ..., ...)` per comment → full text (`comment` field), submitter metadata, attachment metadata. Batched, paced, and resumable — see notes below. **Not run by `run_pipeline.R`** (see below); kept for manual cross-checks/future fix attempts. |
 | `R/04_prepare_analysis_dataset.R` | Reads `data/raw/comments_raw.csv` directly (not `R/03`'s output — see above), flags attachment-only (no webform text) and exact-duplicate-text comments, writes RDS + CSV to `data/processed/`. |
 | `R/05_prepare_stance_input.R` | Reduces the Goal 1/2 input from one row per comment to one row per **distinct comment text**, so the classification step (below) doesn't re-score the same form letter thousands of times. |
-| `R/run_pipeline.R` | Runs 01, 02, 04, 05 in order (03 is excluded — see above). |
+| `R/09_check_data_scope.R` | Checks the CSV's scope against the *live* API (row count, id set, docket structure) — not part of `run_pipeline.R`, meant to be re-run manually before treating a snapshot as current. Produces Table 1 in [`docs/DATA_OVERVIEW.md`](docs/DATA_OVERVIEW.md). |
+| `R/10_check_received_posted_gap.R` | Checks regulations.gov's "Comments Received" vs. "Comments Posted" gap for this docket against the three reasons regulations.gov itself gives for it. Produces Table 2 in [`docs/DATA_OVERVIEW.md`](docs/DATA_OVERVIEW.md). |
+| `R/11_commenter_profile.R` | Goal 3 descriptive: classifies commenter type (individual/organization/anonymous) and cross-tabs it against attachment usage. Produces Table 3 in [`docs/DATA_OVERVIEW.md`](docs/DATA_OVERVIEW.md). |
+| `R/12_length_and_citations.R` | Goal 3 descriptive: character count (effort proxy, per Wasow 2026) and citation-based sophistication (rule-section cites vs. other legal/procedural cites — adapted from Carpenter et al., see `docs/METHODS_NOTES.md`), by commenter type, raw and deduplicated. Produces Table 4 in [`docs/DATA_OVERVIEW.md`](docs/DATA_OVERVIEW.md). |
+| `R/13_organization_types.R` | Goal 3 descriptive: classifies the 349 distinct organizational commenters into a 10-type taxonomy (`docs/CODEBOOK.md`'s Task 3 section, via `docs/organization_type_lookup.csv`) and cross-tabs against length/effort/citations. Produces Table 5 in [`docs/DATA_OVERVIEW.md`](docs/DATA_OVERVIEW.md) and the join-ready deliverable `data/processed/commenter_classification.csv` (comment_id, commenter_type, org_type — tracked in git despite living under `data/processed/`, see `.gitignore`). |
+| `R/14_geographic_mentions.R` | Goal 3 descriptive: since the structured location columns are entirely blank (see below), checks whether individual comments mention a US state *by name in the comment text*, tallied by state and by Census region (`docs/state_region_lookup.csv`). Text-mention signal only, not confirmed residency. Produces Table 6 in [`docs/DATA_OVERVIEW.md`](docs/DATA_OVERVIEW.md). |
+| `R/run_pipeline.R` | Runs 01, 02, 04, 05 in order (03 is excluded — see above; 09/10/11/12/13/14 are manual/on-demand checks, not part of the regular pipeline). |
 
 **Setup**: copy `.Renviron.example` to `.Renviron`, add a key from `open.gsa.gov/api/regulationsgov` (`.Renviron` is gitignored), then `Rscript R/run_pipeline.R` from the repo root.
+
+**Is the CSV still current, and what explains regulations.gov's much larger "Comments Received" count for this docket (~278k vs. ~51k posted)?** See [`docs/DATA_OVERVIEW.md`](docs/DATA_OVERVIEW.md) — as of the last check (2026-07-12), the CSV's scope exactly matches the live API (same row count, no new comments posted since the snapshot), and the received/posted gap is likely mostly agency withholding of mass-mail duplicates (one of three reasons regulations.gov's own [General FAQ](https://www.regulations.gov/faq?anchor=find) gives for such a gap), which is structurally invisible to this project (checked and ruled out/in against the other two candidate explanations).
 
 Notes from actually running this against the live API (regulations.gov's `DEMO_KEY`, low rate limit) and reading the package source, not just its docs:
 
@@ -123,11 +131,12 @@ Notes on using that codebook:
 
 Not stance- or theme-specific: characterize the comment population itself. `comments_raw.csv` already supports most of this without new data collection (see `docs/DATA_DICTIONARY.md` for exact column names):
 
-- **Commenter type**: individual vs. organization vs. government entity, using `Organization Name` / `Government Agency` (populated vs. blank). Carpenter et al.'s Figures 2–3 go further and bucket organizational commenters into named types (bank, credit union, industry association, other company, other nonprofit) to see who participates — an analogous typology here (e.g., academic/research institution, scientific/professional association, advocacy/nonprofit, industry/company, government entity, individual) would need to be built from `Organization Name` text + light manual coding, since there's no external database to match against the way their wealth-data matching did.
-- **Campaign share**: what fraction of volume comes from identified form-letter campaigns, how many distinct campaigns, and their size distribution (2,383 / 767 / 358 / 228 / 228 are the top five in this docket) — directly Carpenter et al.'s footnote-4 point that mass campaigns should be characterized as their own phenomenon, separate from organic individual commenting.
-- **Attachment usage**: share of comments with an attachment; whether attachment-only comments differ systematically (by commenter type, stance where classifiable) from webform-text comments.
-- **Comment length / sophistication**: Carpenter et al. score comment sophistication via technical-term and legal-citation counts (dictionary/regex-based, no ML). Directly reusable idea, swapping their finance/banking dictionary for a small federal-grants-administration term list (e.g., "indirect cost rate," "de minimis rate," "cooperative agreement," "period of performance," "single audit"). A citation-regex counting references to specific 2 CFR 200 section numbers is a nice double-use here: it's both a sophistication proxy *and* a fast, high-precision (if not exhaustive) signal for which Goal-2 theme a comment is discussing, since `docs/CODEBOOK.md` already maps each of the 19 themes to a specific section number — worth cross-checking against the full-text theme classification as a sanity check.
-- **Geography / timing**: state/country distribution (`State/Province`, `Country`); submission volume over the comment period (`Posted Date`) — e.g., whether volume spikes near the 2026-07-13 deadline or clusters on specific days consistent with an organized push.
+- **Commenter type — done.** Individual vs. organization vs. anonymous, using `Organization Name`/`First Name`/`Last Name` (`Government Agency` is populated in 0 rows for this docket, so there's no government bucket to report — see `docs/DATA_OVERVIEW.md`'s Table 3). Organizational commenters are further typed into a 10-category taxonomy (professional/scientific society, university, research institute, disease/patient advocacy, industry/trade association, government/quasi-government, company/consultancy, general nonprofit, coalition/joint letter, unclear/other) by reading all 349 distinct organization names directly — see `docs/CODEBOOK.md`'s Task 3 section and Table 5. Carpenter et al.'s analogous approach (Figures 2–3: bank/credit union/industry association/etc.) uses external wealth-database matching that doesn't apply here; this docket's organizations skew scientific-society/disease-advocacy, not finance, so the categories themselves differ from theirs too.
+- **Campaign share**: what fraction of volume comes from identified form-letter campaigns, how many distinct campaigns, and their size distribution (2,383 / 767 / 358 / 228 / 228 are the top five in this docket) — directly Carpenter et al.'s footnote-4 point that mass campaigns should be characterized as their own phenomenon, separate from organic individual commenting. Not yet built as its own table.
+- **Attachment usage — done.** Share of comments with an attachment, cross-tabbed by commenter type (`docs/DATA_OVERVIEW.md`'s Table 3) and by organization type (Table 5) — the latter turned out to be essential context, not just a side note: attachment-heavy org types (e.g. professional societies, 85.5% attached) have their real argument in an unextracted PDF, which materially confounds any length/effort comparison across groups (see Table 5's reading notes and `docs/METHODS_NOTES.md`'s Wasow section).
+- **Comment length / sophistication — done, but not via Carpenter et al.'s exact method.** Length (as an effort proxy) follows Wasow (2026) instead: character count, deskewed via inverse hyperbolic sine and normalized to a 0–1 "effort score" — see `docs/METHODS_NOTES.md`'s Wasow section. Sophistication keeps Carpenter et al.'s citation-counting idea but swaps their finance/banking dictionary (doesn't apply to a grants rule) for citation regex only, split into rule-specific (2 CFR 200.xxx section cites) and other legal/procedural cites (U.S.C., CFR outside Part 200, Executive Orders, Federal Register) — the rule-specific category doubles as a fast, high-precision (if not exhaustive) signal for which Goal-2 theme a comment discusses, since `docs/CODEBOOK.md` already maps each of the 19 themes to a section number. See `docs/DATA_OVERVIEW.md`'s Tables 4–5.
+- **Geography — not possible from structured data, partially recoverable from comment text.** `City`, `State/Province`, `Zip/Postal Code`, and `Country` are entirely blank for all 51,055 rows in this docket's export (verified directly, not a parsing artifact), so there's no submitted-location field. Instead, `docs/DATA_OVERVIEW.md`'s Table 6 checks whether individual comments *mention* a US state by name in the text (5.0% do) and tallies by state/Census region — a text-mention signal only, not confirmed residency (a comment mentioning "California" may be discussing California's universities, not claiming to live there).
+- **Timing**: submission volume over the comment period (`Posted Date`) — e.g., whether volume spikes near the 2026-07-13 deadline or clusters on specific days consistent with an organized push. Not yet built as its own table.
 
 Full writeup of what's transferable from Carpenter et al. and what isn't (e.g., their text-reuse "lobbying success" measure needs a final rule that doesn't exist yet): [`docs/METHODS_NOTES.md`](docs/METHODS_NOTES.md).
 
@@ -157,6 +166,8 @@ data/
     stance_classifications.csv         # python/classify_stance.py output (local NLI)
     stance_classifications_openai.csv  # python/classify_stance_openai.py output (LLM)
     comments_with_stance_<stamp>.rds/.csv  # R/06 output (full join)
+    length_and_citations.csv           # R/12 output (per-comment values backing Table 4's summary)
+    commenter_classification.csv       # R/13 output (comment_id, commenter_type, org_type -- TRACKED in git, see .gitignore)
   validation/                    # hand-coding sample + results (tracked, NOT gitignored -- small, documents validation)
     stance_validation_sample.csv       # R/07 output; human_stance/human_notes filled in by hand
     manifest.json                      # R/07's random seed + sampling parameters
@@ -164,11 +175,22 @@ data/
     stance_validation_classifications_openai.csv  # classify_stance_openai.py run against the sample only
     threshold_sweep.csv                # R/08 output (local NLI backend only)
 docs/
-  CODEBOOK.md                    # 19-point argument taxonomy (task 2 reference)
+  CODEBOOK.md                    # 19-point argument taxonomy (task 2) + organization type taxonomy (task 3 reference)
   DATA_DICTIONARY.md             # comments_raw.csv field-by-field, mapped to the API schema
-  METHODS_NOTES.md               # Burnham (2024) + Carpenter et al. (2026) takeaways, applied to this project
+  METHODS_NOTES.md               # Burnham (2024) + Carpenter et al. (2026) + Wasow (2026) takeaways, applied to this project
+  DATA_OVERVIEW.md               # raw data explainer + Table 1 (scope) / Table 2 (received-vs-posted gap) / Table 3 (commenter type x attachment) / Table 4 (length + citations) / Table 5 (org type x length/effort) / Table 6 (geographic mentions), generated by R/09-R/14
+  data_scope_table.csv           # R/09 output (Table 1 source)
+  received_posted_gap_table.csv  # R/10 output (Table 2 source)
+  duplicate_comments_sample.csv  # R/10 output (per-comment duplicateComments sample backing Table 2)
+  commenter_attachment_crosstab.csv  # R/11 output (Table 3 source)
+  length_citation_table.csv      # R/12 output (Table 4 source)
+  organization_type_lookup.csv   # hand-classified reference: all 349 distinct organization names -> org_type (task 3 codebook)
+  org_type_length_table.csv      # R/13 output (Table 5 source)
+  state_region_lookup.csv        # US Census Bureau state -> 4-region reference (Northeast/Midwest/South/West)
+  geographic_mentions_by_state.csv   # R/14 output (Table 6 source)
+  geographic_mentions_by_region.csv  # R/14 output (Table 6 source)
 R/                                # extraction + analysis-input pipeline (see Data acquisition / Classification pipeline above)
-  00_setup.R … 08_validate_stance.R, run_pipeline.R
+  00_setup.R … 14_geographic_mentions.R, run_pipeline.R
 python/                           # stance/theme classification (Goal 1/2) -- see Classification pipeline above
   codebook_hypotheses.json       # support/oppose hypothesis text per codebook topic (local NLI backend)
   classify_stance.py             # local NLI backend
@@ -178,6 +200,7 @@ python/                           # stance/theme classification (Goal 1/2) -- se
 misc/
   burnham 2024.pdf                     # "Stance detection: a practical guide..." -- see docs/METHODS_NOTES.md
   carpenter et al working paper.pdf   # "Inequality in Agency Rulemaking" -- see docs/METHODS_NOTES.md
+  wasow 2026.pdf                       # "Text as Behavior" -- see docs/METHODS_NOTES.md
 outputs/                          # task 1/2 results, written by R/06
   stance_summary/
   theme_summary/

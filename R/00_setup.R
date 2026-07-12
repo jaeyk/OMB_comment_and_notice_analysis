@@ -67,3 +67,17 @@ latest_file <- function(dir, pattern) {
   if (length(files) == 0) return(NA_character_)
   files[order(files, decreasing = TRUE)][1]
 }
+
+# Shared commenter-type classification (used by R/11 and R/12) -- see R/11's
+# header comment for the full rationale. Government Agency is entirely
+# empty in this docket (0 rows), so there is no "government" bucket here;
+# a docket where that's populated would need a 4th category added.
+classify_commenter_type <- function(df) {
+  is_blank <- function(x) is.na(x) | trimws(x) == ""
+  full_name <- trimws(paste(dplyr::coalesce(df$`First Name`, ""), dplyr::coalesce(df$`Last Name`, "")))
+  dplyr::case_when(
+    !is_blank(df$`Organization Name`) ~ "organization",
+    grepl("\\banon\\w*\\b", full_name, ignore.case = TRUE) | is_blank(full_name) ~ "anonymous",
+    TRUE ~ "individual"
+  )
+}

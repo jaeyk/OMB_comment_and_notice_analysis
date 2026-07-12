@@ -18,6 +18,10 @@ data/raw/*
 data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
+# Small join-key deliverable meant to be shared with teammates combining
+# their own classification results by comment_id -- tracked despite living
+# under data/processed/, see R/13_organization_types.R.
+!data/processed/commenter_classification.csv
 
 # Copyrighted working paper with no stated open-license terms -- kept local
 # for reference only, not redistributed via this public repo. (Contrast

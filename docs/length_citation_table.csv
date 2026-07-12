@@ -1,0 +1,9 @@
+commenter_type,n,median_char_count,mean_char_count,median_effort_score,mean_effort_score,median_total_citations,mean_total_citations,pct_with_any_citation,mean_citations_per_10000_chars,basis
+anonymous,11692,680,1155.2,0.7834,0.774,0,1.12,23.4,5.47,raw_comments
+individual,38995,737,1170.4,0.7921,0.777,0,0.96,18.8,4.9,raw_comments
+organization,360,858.5,1566.2,0.8087,0.7283,0,1.31,28.3,4.56,raw_comments
+TOTAL,51047,722,1169.7,0.7899,0.776,0,1,19.9,5.03,raw_comments
+anonymous,11184,692,1170.5,0.7853,0.7799,0,1.13,23.8,5.55,distinct_texts
+individual,32770,677,1146.4,0.7829,0.7777,0,1.02,20.8,5.39,distinct_texts
+organization,273,1596,2055.9,0.876,0.8303,0,1.72,37,5.96,distinct_texts
+TOTAL,44227,684,1158.1,0.784,0.7786,0,1.05,21.6,5.43,distinct_texts

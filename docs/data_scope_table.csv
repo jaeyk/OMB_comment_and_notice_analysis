@@ -1,0 +1,10 @@
+condition,value,status
+Documents in docket,3,info
+Documents open for comment,1,OK: only the target document accepts comments
+CSV row count,51055,info
+"Live posted-comment total (API, right now)",51055,MATCH
+CSV max Posted Date,2026-07-09 04:00:00,info
+"Live most recent postedDate (API, right now)",2026-07-09T04:00:00Z,info
+Withdrawn comments in CSV,8,info
+IDs in comments_meta_20260709T233205Z.rds but not CSV,0,OK
+IDs in CSV but not comments_meta_20260709T233205Z.rds,5,info (expected if CSV was generated after that API pull -- see README)

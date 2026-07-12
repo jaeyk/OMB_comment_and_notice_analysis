@@ -1,0 +1,350 @@
+organization_name,org_type,notes
+"323 multi-sector organizations requesting a 90-day comment period",coalition_or_joint_letter,
+"AHA",unclear_or_other,"Ambiguous acronym (American Hospital Assoc. vs American Heart Assoc.) -- not resolvable from name alone"
+"AIQ Global, Inc.",company_or_consultancy,
+"ALS Network",disease_patient_advocacy,
+"APPLE CLINIC DC USA",company_or_consultancy,"Possibly a clinic/nonprofit; unclear from name alone"
+"Ability360",general_nonprofit_social_services,"Disability services organization"
+"Academy of Physicians in Clinical Research (APCR)",professional_scientific_society,
+"Addiction Science Defense Network",general_nonprofit_social_services,
+"Advocates for Better Children's Diets",general_nonprofit_social_services,
+"Alabama Arts Alliance",general_nonprofit_social_services,
+"Alaska Municipal League",government_or_quasi_government,
+"All Saints Episcopal Church Pasadena",general_nonprofit_social_services,"Religious organization"
+"Alliance 4 American Leadership",general_nonprofit_social_services,"Ambiguous, treated as advocacy org"
+"Alliance for American Leadership",general_nonprofit_social_services,"Likely variant of prior row"
+"Aloha Independent Living Hawaii",general_nonprofit_social_services,"Independent living/disability services"
+"American Academy of Neurology",professional_scientific_society,
+"American Association of Neuromuscular & Electrodiagnostic Medicine",professional_scientific_society,
+"American Association of Physicists in Medicine",professional_scientific_society,
+"American Astronomical Society",professional_scientific_society,
+"American Brain Tumor Association",disease_patient_advocacy,
+"American Ceramic Society",professional_scientific_society,
+"American Chemical Society",professional_scientific_society,
+"American College of Physicians",professional_scientific_society,
+"American Council of Engineering Companies (ACEC)",industry_trade_association,
+"American Institute for Medical and Biological Engineering (AIMBE)",professional_scientific_society,
+"American Lung Association",disease_patient_advocacy,
+"American Mathematical Society",professional_scientific_society,
+"American Partnership for Eosinophilic Disorders (APFED)",disease_patient_advocacy,
+"American Physiological Society",professional_scientific_society,
+"American Phytopathological Society",professional_scientific_society,
+"American Public Advocates, Inc.",general_nonprofit_social_services,
+"American Public Transportation Association (APTA)",industry_trade_association,
+"American Society for Cell Biology",professional_scientific_society,
+"American Society of Laboratory Animal Practitioners (ASLAP)",professional_scientific_society,
+"American Society of Tropical Medicine and Hygiene",professional_scientific_society,
+"American Statistical Association",professional_scientific_society,
+"An American Songline (Sole Proprietorship)",company_or_consultancy,"Explicitly a sole proprietorship"
+"Anonymous",unclear_or_other,"Organization Name field itself says Anonymous"
+"Appraisal Institute",industry_trade_association,
+"Arizona Public Health Association",professional_scientific_society,
+"Arts & Sciences Center",general_nonprofit_social_services,
+"Association for Commuter Transportation (ACT)",industry_trade_association,
+"Association for Diagnostics & Laboratory Medicine",professional_scientific_society,
+"Association of American Universities",university_higher_ed,"Association of universities, not a single institution"
+"Association of Nurses in AIDS Care",professional_scientific_society,
+"Association of Schools and Programs of Public Health",university_higher_ed,"Association of academic programs"
+"Association of Texas Professional Educators",industry_trade_association,"Educator professional association"
+"Bailey Leadership Initiative, LLC",company_or_consultancy,
+"Bay Area Council",industry_trade_association,"Regional business council"
+"Bedford VA Research Corporation, Inc.",research_institute_foundation,
+"Benaroya Research Institute",research_institute_foundation,
+"Berkshire Grown",general_nonprofit_social_services,"Agriculture nonprofit"
+"Berkshire Grown, Inc.",general_nonprofit_social_services,"Variant of prior row"
+"Beyond Existing Enterprises",company_or_consultancy,
+"Big Glasses Consulting",company_or_consultancy,
+"Brightpoint",general_nonprofit_social_services,"Ambiguous; likely the VA-based social-services nonprofit of this name"
+"COABE",industry_trade_association,"Coalition on Adult Basic Education -- professional/educator association"
+"CORRECTED 323 Joint Commenters for Extension of Time",coalition_or_joint_letter,
+"CR Marketing",company_or_consultancy,
+"CUNY Alliance to Defend Higher Education",university_higher_ed,"University-affiliated advocacy group"
+"CalCSA",unclear_or_other,"Ambiguous acronym, not resolvable from name alone"
+"California Association of Nonprofits (CalNonprofits)",industry_trade_association,"Umbrella association of nonprofit-sector organizations"
+"California Community Action Partnership Association",general_nonprofit_social_services,
+"California State Association of Psychiatrists",professional_scientific_society,
+"California State University Biotechnology",university_higher_ed,
+"Cambridge University Press",university_higher_ed,"University press, part of University of Cambridge"
+"Carl Bean Men's Health and Wellness Center",general_nonprofit_social_services,
+"Carl Zeiss, Inc.",company_or_consultancy,
+"Cedar Valley Services",general_nonprofit_social_services,
+"Center for Open Science",research_institute_foundation,
+"Center for Population Health",research_institute_foundation,
+"Center for the Pacific-Asian Family, Inc.",general_nonprofit_social_services,
+"Center to Advance Palliative Care",professional_scientific_society,
+"Chimes International",general_nonprofit_social_services,"Disability services nonprofit"
+"Christian Employers Alliance",industry_trade_association,"Faith-based employer association"
+"Clean Energy Business Network",industry_trade_association,
+"Clean the Pacific",general_nonprofit_social_services,"Environmental"
+"Climate Change Truth Inc.",general_nonprofit_social_services,
+"Coalition for Academic Scientific Computation",professional_scientific_society,"Standing research-computing consortium, not a one-off joint letter"
+"Coalition for Archaeological Synthesis",professional_scientific_society,
+"Coalition for National Trauma Research",research_institute_foundation,
+"Colorado Nonprofit Association",industry_trade_association,
+"Colorado Psychiatric Society",professional_scientific_society,
+"Committee for Children",general_nonprofit_social_services,
+"Community Action Partnership of Central Illinois",general_nonprofit_social_services,
+"Community Action of Orleans and Genesee",general_nonprofit_social_services,
+"Concerned Scientists @ IU and Advocates for Science @ IU",coalition_or_joint_letter,"Ad hoc university-based coalition"
+"Congolaise de Biomasse SARL",company_or_consultancy,"Foreign (Congolese) company"
+"Connecticut Community for Addiction Recovery",general_nonprofit_social_services,
+"Craig H. Neilsen Foundation",disease_patient_advocacy,"Spinal cord injury research/advocacy foundation"
+"Crossroads of Michigan",general_nonprofit_social_services,
+"Cure SMA",disease_patient_advocacy,
+"Dana-Farber Cancer Institute",research_institute_foundation,
+"Data Foundation",general_nonprofit_social_services,"Policy/data think tank"
+"Delaware Developmental Disabilities Council",government_or_quasi_government,"Statutorily-established state council"
+"Delta Design Build Workshop",company_or_consultancy,
+"Denver Research Institute",research_institute_foundation,
+"Diakonos Inc dba Fifth Street Ministries",general_nonprofit_social_services,"Faith-based social services"
+"Dianna Smiley LLC",company_or_consultancy,
+"Disability Rights Nebraska",general_nonprofit_social_services,
+"Discover St. Johnsbury",general_nonprofit_social_services,"Likely tourism/community org"
+"Diverse Research Now",research_institute_foundation,
+"Downtown Clinic",general_nonprofit_social_services,"Community health clinic"
+"Duck Prints Press LLC",company_or_consultancy,
+"Duke University",university_higher_ed,
+"Dystonia Medical Research Foundation",disease_patient_advocacy,
+"ECO Policy Advisors",company_or_consultancy,
+"EcoThriveLLC",company_or_consultancy,
+"Ecological Society of America",professional_scientific_society,
+"Electrogrip Company",company_or_consultancy,
+"Elizabeth Glaser Pediatric AIDS Foundation",disease_patient_advocacy,
+"Eloi Holding, Inc.",company_or_consultancy,
+"EnchantED LLC",company_or_consultancy,
+"Encompass Community Services",general_nonprofit_social_services,
+"Endocrine Society",professional_scientific_society,
+"Epigenetics Society",professional_scientific_society,
+"Equiterra Regenerative Design Inc",company_or_consultancy,
+"Excel Mandarin",company_or_consultancy,"Language school business"
+"Exceptional Child Center, DBA Center for Independent Living",general_nonprofit_social_services,
+"Exhibitions& Conferences Alliance",industry_trade_association,
+"Faculty Alliance of Miami, AAUP-AFT Local 375",industry_trade_association,"Faculty labor union"
+"Farm Aid",general_nonprofit_social_services,"Agriculture charity"
+"Federation of Clinical Immunology Societies",professional_scientific_society,
+"Fellows of the Society for Freshwater Science",professional_scientific_society,
+"Financial Empowerment Network",general_nonprofit_social_services,
+"Florence Healthcare",company_or_consultancy,
+"Florida Mental Health Advocacy Coalition",general_nonprofit_social_services,
+"Forefront",general_nonprofit_social_services,"Ambiguous name; assumed advocacy/nonprofit"
+"Forward Service Corporation",government_or_quasi_government,"Workforce-development contractor, quasi-governmental"
+"Free Our Vote",general_nonprofit_social_services,"Voting-rights advocacy"
+"Freelance Design",company_or_consultancy,
+"Friends of the Front Range Wildlife Refuges",general_nonprofit_social_services,"Environmental"
+"FutureSwell",company_or_consultancy,"Ambiguous name; assumed company"
+"Gardner Historical Museum, Inc",general_nonprofit_social_services,
+"Garifuna Coalition USA, Inc.",general_nonprofit_social_services,"Ethnic community advocacy"
+"Gillette Children's",general_nonprofit_social_services,"Pediatric hospital/nonprofit healthcare"
+"Global Focus on Cancer",disease_patient_advocacy,
+"Good Willed Consulting LLC",company_or_consultancy,
+"Grant Management Associates",company_or_consultancy,
+"Grant Professionals Association",industry_trade_association,"Professional association for grant writers"
+"Grant Writing & Funding",company_or_consultancy,
+"Grantmakers in the Arts",industry_trade_association,"Association of arts funders"
+"GrantsMagic U",company_or_consultancy,"Training/consulting business"
+"Greentrike",company_or_consultancy,
+"HHM CPAs",company_or_consultancy,"Accounting firm"
+"Harriet Hancock Center",general_nonprofit_social_services,"LGBTQ community center"
+"Hawa‘i Friends of Restorative Justice",general_nonprofit_social_services,
+"Healing Buddies, Inc",general_nonprofit_social_services,
+"Heart Mountain Wyoming Foundation",general_nonprofit_social_services,"Historical/cultural foundation"
+"Heather McCulloch, LMFT, LLC",company_or_consultancy,"Private therapy practice"
+"Hellma USA",company_or_consultancy,
+"HeritageRail Alliance",industry_trade_association,
+"Hitchcock Center for the Environment",general_nonprofit_social_services,"Environmental education"
+"Housing Hope",general_nonprofit_social_services,
+"Hunger Free America",general_nonprofit_social_services,"Anti-hunger advocacy"
+"I CARE, Inc.",general_nonprofit_social_services,
+"INL Foundation, Inc.",research_institute_foundation,"Likely Idaho National Laboratory-affiliated foundation"
+"Ideascape, Inc.",company_or_consultancy,
+"Illinois Association of Community Action Agencies",industry_trade_association,"Association of agencies"
+"Immigration Accountability Project",general_nonprofit_social_services,
+"Immunize Kansas Coalition",general_nonprofit_social_services,"Standing public-health advocacy coalition"
+"Independence Northwest",general_nonprofit_social_services,"Independent living center"
+"Independence Northwest, Inc.",general_nonprofit_social_services,"Variant of prior row"
+"Inifxon Bioscience",company_or_consultancy,"Biotech company"
+"Institute for Clinical Research, Inc.",research_institute_foundation,
+"Institute for Policy Integrity",university_higher_ed,"NYU School of Law-affiliated policy institute"
+"International Antiviral Society-USA",professional_scientific_society,
+"International Association for Great Lakes Research",professional_scientific_society,
+"International Narcotic Research Society",professional_scientific_society,
+"International Society for Environmental Epidemiology North American Chapter",professional_scientific_society,
+"JHU",university_higher_ed,"Johns Hopkins University"
+"JMIR Publications - Toronto, ON",company_or_consultancy,"Academic publishing company"
+"Jail and Outreach Ministry",general_nonprofit_social_services,"Faith-based"
+"Just Another Human wp",unclear_or_other,
+"Kaho'iwai Center for Adult Teaching and Learning",general_nonprofit_social_services,
+"Kanu o ka ʻĀina Learning ʻOhana",general_nonprofit_social_services,"Hawaiian education nonprofit"
+"Keeling Curve Foundation",research_institute_foundation,"Climate research/advocacy foundation"
+"Kentucky Academy of Science",professional_scientific_society,
+"Kessler Foundation",research_institute_foundation,"Rehabilitation research foundation"
+"Keystone Symposia",professional_scientific_society,"Scientific conference organization"
+"Kids First Fund, Inc.",general_nonprofit_social_services,
+"Koelnmesse Inc.",company_or_consultancy,"Trade show organizer company"
+"LGBT+ Counseling Collaborative",general_nonprofit_social_services,
+"La Jolla Playhouse",general_nonprofit_social_services,"Arts/theater nonprofit"
+"Lake Cumberland Community Action Agency, Inc.",general_nonprofit_social_services,
+"Landed",company_or_consultancy,"Fintech/housing company"
+"Law Office of Sara Matlin (DBA: Matlin Legal)",company_or_consultancy,
+"Lawyers for Good Government (L4GG)",general_nonprofit_social_services,"Legal advocacy"
+"Leiner Optics",company_or_consultancy,
+"Life, A Center for Independent Living",general_nonprofit_social_services,
+"Lincoln County Primary Care Center (dba Southern West Virginia Health System)",general_nonprofit_social_services,"Community health center"
+"Lionheart Consulting",company_or_consultancy,
+"Living Independence Network Corporation",general_nonprofit_social_services,
+"Long Island Explorium",general_nonprofit_social_services,"Museum"
+"Louisville Central Community Centers, Inc.",general_nonprofit_social_services,
+"MED13 Foundation",disease_patient_advocacy,"Likely rare-disease/gene-specific foundation"
+"MENTOR MD|DC",general_nonprofit_social_services,"Mentoring network"
+"MFJ Grant Strategies, LLC",company_or_consultancy,
+"MIT",university_higher_ed,
+"MaKee Company LLC",company_or_consultancy,
+"Manzanita Pharmaceuticals, Inc.",company_or_consultancy,
+"Maricopa County Medical Society",professional_scientific_society,
+"Marine Mammal Alliance Nantucket",general_nonprofit_social_services,"Environmental/wildlife"
+"Mass General Brigham",research_institute_foundation,"Academic hospital/research system"
+"Materials Research Society",professional_scientific_society,
+"Mathematical Association of America",professional_scientific_society,
+"Matthew 25",general_nonprofit_social_services,"Faith-based social services"
+"Matthew 25 Inc",general_nonprofit_social_services,"Variant of prior row"
+"McKees Rocks Community Development Corporation",general_nonprofit_social_services,
+"Mental Health America of Northern Kentucky and Southwest Ohio",disease_patient_advocacy,
+"Mental Health Partnerships",disease_patient_advocacy,
+"Mid Mon Valley Transit Authority",government_or_quasi_government,"Transit authority"
+"Mid-Michigan Children's Museum",general_nonprofit_social_services,
+"Midwest Sociological Society",professional_scientific_society,
+"MitoQ Ltd",company_or_consultancy,
+"Moceans Center for Independent Living",general_nonprofit_social_services,
+"Montana Community Action Network",general_nonprofit_social_services,
+"Munson Healthcare",general_nonprofit_social_services,"Regional nonprofit health system"
+"Mālamapōkiʻi Family Based Early Childhood Education Program",general_nonprofit_social_services,
+"N/A",unclear_or_other,
+"NEA",industry_trade_association,"Most likely National Education Association"
+"NHMH - No Health without Mental Health",disease_patient_advocacy,
+"NRG Oncology",research_institute_foundation,"Cancer clinical trials research network"
+"NTEA - The Work Truck Association",industry_trade_association,
+"Napa Valley Child Advocacy Network Inc. dba ParentsCAN",general_nonprofit_social_services,
+"National Association for Bilingual Education",industry_trade_association,"Educator professional association"
+"National Association of State Boards of Geology",government_or_quasi_government,"Association of state licensing boards"
+"National Tay-Sachs & Allied Diseases Association, Inc.",disease_patient_advocacy,
+"National Teacher education Association",industry_trade_association,
+"Neuroendocrine Tumor Research Foundation",disease_patient_advocacy,
+"New Connecticut Farmer Alliance",industry_trade_association,
+"New Energy Venture Associates LLC",company_or_consultancy,
+"New Gateways Inc",general_nonprofit_social_services,
+"New Prairie Press",university_higher_ed,"Kansas State University open-access press"
+"Non-Profit Housing Association of Northern California",industry_trade_association,"Association of nonprofit housing organizations"
+"Nonprofit411",company_or_consultancy,"Consulting/training service for nonprofits"
+"North Central Wisconsin Workforce Development Board",government_or_quasi_government,
+"Northcentral Arkansas Development Council",government_or_quasi_government,"Regional development council"
+"Northwest Georgia Center for Indepekdent Living",general_nonprofit_social_services,"Sic: 'Indepekdent' matches source data exactly"
+"Northwest Indiana Community Action DBA CoAction",general_nonprofit_social_services,
+"Nykitas Homeless To Home Christian Faith-Based Project",general_nonprofit_social_services,
+"Obeyaj mental health resource center",general_nonprofit_social_services,
+"Ocean State Center for IL",general_nonprofit_social_services,"Independent living center"
+"Optica",professional_scientific_society,"Optics/photonics scientific society (formerly OSA)"
+"Oregon Workforce Partnership",government_or_quasi_government,
+"PA Workforce Development Association",government_or_quasi_government,
+"Pacific Marine Energy Center",research_institute_foundation,
+"Pacific Ocean Energy Trust",industry_trade_association,
+"Pediatric Endocrine Society",professional_scientific_society,
+"Pennsylvania State University College of Medicine",university_higher_ed,
+"Persistence Analytics Group LLC",company_or_consultancy,
+"Pheronym, Inc.",company_or_consultancy,
+"Philanthropy New York",industry_trade_association,"Association of grantmakers/foundations"
+"Philosophy of Science Association",professional_scientific_society,
+"Population Association of America/Association of Population Centers",professional_scientific_society,
+"Post-Acute and Long-Term Care Medical Association",professional_scientific_society,
+"Prevention Institute",general_nonprofit_social_services,"Public health policy institute"
+"Progressive Secretary",company_or_consultancy,
+"Psychiatric Medical Association of New Mexico",professional_scientific_society,
+"Psychological Clinical Science Accreditation System (PCSAS)",professional_scientific_society,"Accreditation body"
+"Public Art Dialogue",general_nonprofit_social_services,"Arts nonprofit"
+"Radiological Society of North America",professional_scientific_society,
+"Resource Decisions",company_or_consultancy,
+"Rhode Island Psychological Association",professional_scientific_society,
+"Roanoke Consulting",company_or_consultancy,
+"Rocky Mountain Association for Educator Preparation",industry_trade_association,
+"Rural Sociological Society",professional_scientific_society,
+"SPIE, the international society for optics and photonics",professional_scientific_society,
+"SPIRE",unclear_or_other,"Too generic a name to classify confidently"
+"Saavsus, Inc.",company_or_consultancy,
+"Safe Haven Shelter & Resource Center",general_nonprofit_social_services,
+"SafeNest",general_nonprofit_social_services,"Domestic violence shelter nonprofit"
+"Santa Cruz Children's Museum of Discovery",general_nonprofit_social_services,
+"Scholar Freedom Pty Ltd",company_or_consultancy,"Australian company (Pty Ltd)"
+"Secular Humanists of the Lowcountry",general_nonprofit_social_services,
+"Sensiba LLP",company_or_consultancy,
+"Share Food Share Love Food Pantry",general_nonprofit_social_services,
+"Shuff Steel",company_or_consultancy,
+"Society for Developmental and Behavioral Pediatrics",professional_scientific_society,
+"Society for Healthcare Epidemiology of America",professional_scientific_society,
+"Society for Investigative Dermatology",professional_scientific_society,
+"Society for Vascular Surgery",professional_scientific_society,
+"Solve M.E.",disease_patient_advocacy,"ME/CFS advocacy organization"
+"South Florida Veterans Affairs Foundation for Research and Education, Inc.",research_institute_foundation,
+"Southern Environmental Law Center",general_nonprofit_social_services,"Environmental legal advocacy"
+"Special Needs Support Center of the Upper Valley",general_nonprofit_social_services,
+"Spectrum Clinical Services",company_or_consultancy,"Ambiguous, possibly nonprofit clinical services"
+"Stand Up for Science Foundation",general_nonprofit_social_services,"Science advocacy"
+"Starr Commonwealth",general_nonprofit_social_services,"Youth services nonprofit"
+"Stellate Communications",company_or_consultancy,"Communications consultancy"
+"Stevens Institute of Technology",university_higher_ed,
+"Strategic Priorities, Inc.",company_or_consultancy,
+"String Bat Studio",company_or_consultancy,
+"Students Against Destructive Decisions",general_nonprofit_social_services,"Youth advocacy nonprofit (SADD)"
+"Sustainable Business Network of Massachusetts, Inc.",industry_trade_association,
+"Tai Chu Quant AI Technology Co., Ltd.",company_or_consultancy,
+"Tampa VA Research and Education Foundation, inc.",research_institute_foundation,
+"The ALS Association",disease_patient_advocacy,
+"The American Society of Naturalists",professional_scientific_society,
+"The Carpentries, Inc.",professional_scientific_society,"Open-science/research-computing training nonprofit"
+"The Chamber of Southern Arizona",industry_trade_association,"Chamber of commerce"
+"The Climate Source",company_or_consultancy,"Ambiguous, possibly a climate-data company"
+"The Greater Baltimore Committee",industry_trade_association,"Business council"
+"The Lundquist Institute",research_institute_foundation,
+"The Novim Group",research_institute_foundation,"Science policy think tank"
+"The Optimum Department",company_or_consultancy,
+"The Optimum Department, LLC",company_or_consultancy,"Variant of prior row"
+"The Shadow Project",general_nonprofit_social_services,"Education nonprofit for dyslexic students"
+"The Society of Thoracic Surgeons",professional_scientific_society,
+"The Strategic Shaman",company_or_consultancy,"Likely individual consultancy"
+"The Technical Society of Knoxville (Tennessee)",professional_scientific_society,
+"The United States of America",unclear_or_other,"Unresolvable/likely symbolic entry"
+"The Village for Families & Children",general_nonprofit_social_services,
+"The Women's Fund of Rhode Island",general_nonprofit_social_services,"Women's philanthropy/advocacy"
+"Theclearpath party",unclear_or_other,"Unresolvable, possibly a fictitious or political entry"
+"Third Way",general_nonprofit_social_services,"Policy think tank"
+"Threads Dance Project",general_nonprofit_social_services,"Arts nonprofit"
+"Trinity Missions",general_nonprofit_social_services,"Faith-based"
+"UCLA EPSS",university_higher_ed,"UCLA Earth, Planetary, and Space Sciences dept"
+"UCLA Law Collective for Racial & Disability Justice",university_higher_ed,
+"United States Workforce Association (USWA)",government_or_quasi_government,
+"United Way of Pennsylvania",general_nonprofit_social_services,
+"United for Cures",disease_patient_advocacy,
+"University of California, Santa Cruz Educational Partnership Center",university_higher_ed,
+"University of Maryland Quantum Scientists",university_higher_ed,
+"VALIDATION & COMPLIANCE INSTITUTE LLC",company_or_consultancy,
+"Vascudyne, Inc.",company_or_consultancy,
+"Vermont Medical Society",professional_scientific_society,
+"Vet Voice Foundation",general_nonprofit_social_services,"Veterans advocacy"
+"Veterans for America First in All Things",general_nonprofit_social_services,"Ambiguous; assumed veterans advocacy"
+"Vilomah Memorial Foundation, Inc.",general_nonprofit_social_services,"Bereaved-parents grief-support foundation, not disease-specific"
+"Vision Products",company_or_consultancy,
+"Voices of Alzheimer's",disease_patient_advocacy,
+"Wallace Energy Systems and Renewables Facility (WESRF)",research_institute_foundation,"Likely university-affiliated research facility"
+"Waller ISD",government_or_quasi_government,"Independent School District"
+"Washington Federation of State Employees Local 443",government_or_quasi_government,"State employee labor union"
+"Washington State Coalition Against Domestic Violence & Sexual Assault",general_nonprofit_social_services,"State coalition, nonprofit"
+"Western Institute for Veterans Research",research_institute_foundation,
+"Western Native Voice",general_nonprofit_social_services,"Native American civic engagement nonprofit"
+"Wisconsin Workforce Development Association",government_or_quasi_government,
+"Wise Resource Development",company_or_consultancy,
+"Withheld for safety reasons",unclear_or_other,
+"Wolf N' Fox LLC",company_or_consultancy,
+"Woodland Park Zoological Society",general_nonprofit_social_services,"Zoo nonprofit"
+"World Wide Real Estate Association LLC",industry_trade_association,
+"Wornall/Majors House Museums",general_nonprofit_social_services,
+"Yale University",university_higher_ed,
+"bmpconsulting",company_or_consultancy,
+"expLoring exhibits & engagement, LLC",company_or_consultancy,

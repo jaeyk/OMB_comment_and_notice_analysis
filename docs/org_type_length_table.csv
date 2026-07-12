@@ -1,0 +1,11 @@
+org_type,n,pct_with_attachment,median_char_count,mean_char_count,median_effort_score,mean_effort_score,median_total_citations,mean_total_citations,pct_with_any_citation
+general_nonprofit_social_services,111,45,1191,1624.3,0.8442,0.739,0,0.66,22.5
+company_or_consultancy,69,18.8,1578,2022.3,0.8748,0.8358,0,2.2,40.6
+professional_scientific_society,62,85.5,66,1086.4,0.5299,0.6219,0,1.34,27.4
+industry_trade_association,30,66.7,125,1481.5,0.5942,0.6912,0,0.63,16.7
+research_institute_foundation,25,56,1888,2366.3,0.8943,0.78,0,2.96,48
+disease_patient_advocacy,19,73.7,255,1604.9,0.6769,0.7192,0,2.68,36.8
+university_higher_ed,18,50,517,1206.9,0.7534,0.7151,0,0.44,22.2
+government_or_quasi_government,13,69.2,20,1005.5,0.4006,0.6201,0,0.77,23.1
+unclear_or_other,10,10,323.5,639.3,0.7024,0.7091,0,0.1,10
+coalition_or_joint_letter,3,100,115,447.7,0.5904,0.6659,0,0,0

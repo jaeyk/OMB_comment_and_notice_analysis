@@ -1,0 +1,52 @@
+state,region,n_comments_mentioning,pct_of_individual_comments
+California,West,307,0.787
+Texas,South,132,0.339
+New York,Northeast,113,0.29
+Oregon,West,99,0.254
+Michigan,Midwest,95,0.244
+Pennsylvania,Northeast,91,0.233
+Colorado,West,74,0.19
+Virginia,South,74,0.19
+North Carolina,South,73,0.187
+Ohio,Midwest,61,0.156
+Wisconsin,Midwest,61,0.156
+Massachusetts,Northeast,60,0.154
+Minnesota,Midwest,58,0.149
+Florida,South,56,0.144
+Georgia,South,52,0.133
+Arizona,West,50,0.128
+Illinois,Midwest,50,0.128
+Connecticut,Northeast,46,0.118
+Maryland,South,46,0.118
+Indiana,Midwest,43,0.11
+Kansas,Midwest,35,0.09
+Alabama,South,34,0.087
+Maine,Northeast,34,0.087
+Alaska,West,32,0.082
+Missouri,Midwest,31,0.079
+Utah,West,29,0.074
+Kentucky,South,22,0.056
+Iowa,Midwest,20,0.051
+Tennessee,South,19,0.049
+Idaho,West,18,0.046
+New Jersey,Northeast,17,0.044
+Louisiana,South,16,0.041
+South Carolina,South,16,0.041
+Montana,West,15,0.038
+Oklahoma,South,15,0.038
+Nebraska,Midwest,14,0.036
+New Mexico,West,14,0.036
+Rhode Island,Northeast,14,0.036
+South Dakota,Midwest,14,0.036
+Nevada,West,13,0.033
+West Virginia,South,13,0.033
+Hawaii,West,10,0.026
+Washington,West,10,0.026
+Mississippi,South,9,0.023
+Vermont,Northeast,9,0.023
+Arkansas,South,8,0.021
+Delaware,South,8,0.021
+New Hampshire,Northeast,7,0.018
+Wyoming,West,4,0.01
+North Dakota,Midwest,2,0.005
+District of Columbia,South,1,0.003

@@ -1,8 +1,84 @@
 # Methods notes: source papers applied to this project
 
-Two reference papers in `misc/`, each mapped to a different one of this
-project's goals: Burnham (2024) to Goal 1 (stance), Carpenter et al. (2026)
-to Goal 3 (commenter descriptives) and the dedup logic shared with Goal 2.
+Three reference papers in `misc/`, each mapped to a different part of this
+project: Burnham (2024) to Goal 1 (stance), Carpenter et al. (2026) to
+Goal 3 (commenter descriptives) and the dedup logic shared with Goal 2, and
+Wasow (2026) to Goal 3's length-as-effort measure specifically (Table 4 in
+`DATA_OVERVIEW.md`).
+
+## Wasow (2026), "Text as Behavior"
+
+Source: `misc/wasow 2026.pdf` (*Political Analysis*, doi:10.1017/pan.2026.10041).
+A methods paper arguing that simple text metadata — character counts,
+nonresponse, response time — should be treated as **behavior** (a costly,
+effortful action), not mined for content the way sentiment/topic analysis
+does. Directly targets the length side of Table 4 (character count as an
+effort proxy); Carpenter et al. remains the source for the citation side.
+
+**Core argument**: writing is cognitively, affectively, and temporally
+"costly" for the person doing it — so *how much* someone writes is itself
+a meaningful signal of engagement/effort, independent of what they say.
+Because respondents are typically unaware metadata like length is being
+measured (unlike content, which people can consciously shape for social
+desirability), Wasow calls this "metric opacity" — length is harder to
+game than what the text actually says.
+
+**Application to Table 4 (`R/12_length_and_citations.R`)**:
+
+- **Character count, not word/term count.** Wasow specifically argues for
+  this: "each keystroke or character is the most granular measure of
+  exertion expended by a subject... counting terms necessarily discard[s]
+  information when word lengths differ across terms" (e.g. "jobs" vs.
+  "unemployment" are both one word, very different effort). `R/12` uses
+  `char_count` (`nchar()` on the webform `Comment` text) for this reason,
+  not a word count.
+- **Blank/zero-length responses are informative, not missing.** His
+  character-count transform is built to handle zero gracefully (see
+  below) rather than treating it as a data gap. This maps loosely onto
+  our own `has_text == FALSE` comments (8 rows, entirely blank) and the
+  767 "see attached file(s)" rows — under Wasow's framing these are a
+  meaningful behavioral signal (minimal webform effort), not just
+  exclusions, though our case differs from his survey-nonresponse setting
+  since these commenters likely did put effort into an attachment instead.
+- **Attachments are a real, confirmed blind spot for this measure here —
+  not just at the zero/blank extreme, but generally.** Wasow's ANES/
+  Afrobarometer surveys fully capture each response's text; this pipeline
+  does not extract attachment text at all (see README's Data acquisition
+  section), so `char_count`/`effort_score` only measure the *webform*
+  portion of a submission's effort. This isn't hypothetical: Table 5 in
+  `DATA_OVERVIEW.md` shows organization types with high attachment rates
+  (professional_scientific_society, 85.5% attached) have implausibly low
+  median `char_count` (66 characters) next to low-attachment types like
+  company_or_consultancy (18.8% attached, 1,578 median characters) — the
+  actual argument is very likely in the unmeasured PDF, not absent. Read
+  any `char_count`/`effort_score` comparison across groups (commenter
+  type, org type, or otherwise) alongside their attachment rate (Table 3's
+  `has_attachment`), not on its own — a low score can mean "wrote little"
+  or "wrote it in the attachment instead," and this pipeline cannot
+  currently tell those apart.
+- **Full 3-step transform applied**: (1) count raw characters
+  (`char_count`), (2) deskew via inverse hyperbolic sine, `asinh(char_count)`
+  (`ihs_char_count`; handles zero gracefully, unlike `log`), (3) normalize
+  by dividing by the max observed (`effort_score`, 0–1 scale). Step 3 is
+  adapted: Wasow normalizes within *survey mode* (e.g. face-to-face vs.
+  web, which impose different response-length ceilings) — this corpus has
+  no equivalent discrete mode (every comment is the same regulations.gov
+  webform), so normalization uses the single overall max instead of a
+  per-mode one, i.e. treating the whole corpus as one mode rather than
+  skipping the step. `R/12` reports both the raw `char_count` (more
+  interpretable) and `effort_score` (less sensitive to a handful of very
+  long comments) side by side, not just one — see Table 4's own reading
+  notes for a concrete case where they tell different stories (organization
+  comments' raw mean length is pulled up by a few very long ones, but the
+  deskewed effort-score gap vs. individuals/anonymous is much smaller than
+  the raw character-count gap implies).
+
+**Not directly applicable here**: Wasow's other two contributions —
+*informative nonresponse* (treating a blank survey answer as a codeable
+"no") and cross-language/cross-mode validation — are built for closed
+prompt-response survey designs, not open-ended rulemaking comments where
+everyone chose to submit something. The core length-as-effort logic is
+what transfers, not the full survey-methods apparatus around it.
 
 ## Burnham (2024), "Stance detection: a practical guide to classifying political beliefs in text"
 
