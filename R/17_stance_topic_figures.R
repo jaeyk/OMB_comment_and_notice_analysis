@@ -1,5 +1,10 @@
 # Builds the stance and theme results tables/figures for
-# docs/CLASSIFICATION_RESULTS.md, from R/16's raw-comment-level join:
+# docs/CLASSIFICATION_RESULTS.md, from R/19's raw-comment-level join (R/16's
+# join plus R/18/R/19's attachment-informed reclassification folded in --
+# see R/19's header comment for why a separate finalize step was needed
+# before topic-level figures could use the reclassified data, not just
+# rule_stance). Falls back to R/16's pre-attachment file if R/19 hasn't been
+# run yet, so this script still works before that step exists.
 #
 #   Figure 1 (bar chart): rule_stance x commenter_type, 100%-stacked.
 #   Figure 2a/2b (heatmaps): topic invocation rate x commenter_type, one
@@ -25,8 +30,13 @@ library(readr)
 library(stringr)
 library(ggplot2)
 
-joined_path <- file.path(PROCESSED_DIR, "classification_joined_raw.csv")
-if (!file.exists(joined_path)) stop("Expected ", joined_path, " -- run R/16_join_recoded_classification.R first.")
+joined_path <- file.path(PROCESSED_DIR, "classification_joined_final.csv")
+using_final <- file.exists(joined_path)
+if (!using_final) {
+  joined_path <- file.path(PROCESSED_DIR, "classification_joined_raw.csv")
+  if (!file.exists(joined_path)) stop("Expected ", joined_path, " -- run R/16_join_recoded_classification.R first.")
+  message("Note: classification_joined_final.csv not found -- using pre-attachment R/16 output instead. Run R/18-19 to include the attachment-informed reclassification.")
+}
 
 d <- readr::read_csv(joined_path, show_col_types = FALSE)
 
@@ -91,7 +101,11 @@ p1 <- ggplot(stance_table_plot, aes(x = commenter_type_label, y = pct, fill = ru
   scale_y_continuous(labels = function(x) paste0(x, "%"), expand = expansion(mult = c(0, 0.02))) +
   labs(
     title = "Stance by commenter type",
-    subtitle = sprintf("Raw comments, n = %s", format(nrow(d), big.mark = ",")),
+    subtitle = sprintf(
+      "Raw comments, n = %s%s",
+      format(nrow(d), big.mark = ","),
+      if (using_final) " (incl. attachment-informed reclassification)" else ""
+    ),
     x = NULL, y = "Share of comments"
   ) +
   theme_viz() +

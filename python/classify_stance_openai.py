@@ -122,19 +122,37 @@ def build_response_schema():
     }
 
 
+MAX_RATE_LIMIT_RETRIES = 6
+
+
 def classify_one(client, model, system_prompt, schema, text, reasoning_effort, topic_ids):
     kwargs = {}
     if reasoning_effort:
         kwargs["reasoning_effort"] = reasoning_effort
-    response = client.chat.completions.create(
-        model=model,
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": text},
-        ],
-        response_format=schema,
-        **kwargs,
-    )
+
+    from openai import RateLimitError
+
+    for attempt in range(1, MAX_RATE_LIMIT_RETRIES + 1):
+        try:
+            response = client.chat.completions.create(
+                model=model,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": text},
+                ],
+                response_format=schema,
+                **kwargs,
+            )
+            break
+        except RateLimitError:
+            # Low-tier accounts (e.g. RPM 10) hit this routinely, not just under
+            # genuine overload -- back off and retry rather than dropping the
+            # text, since a silent drop here means a comment never gets
+            # (re)classified without a separate manual rerun.
+            if attempt == MAX_RATE_LIMIT_RETRIES:
+                raise
+            time.sleep(min(5 * 2 ** (attempt - 1), 60))
+
     parsed = json.loads(response.choices[0].message.content)
     usage = response.usage
 

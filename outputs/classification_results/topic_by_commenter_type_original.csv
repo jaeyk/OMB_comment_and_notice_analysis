@@ -1,58 +1,58 @@
 commenter_type,topic_id,n,group_total,pct,topic_label
-anonymous,1,7273,11484,63.33,Political control of awards
-anonymous,2,3851,11484,33.53,Peer review non-binding
-anonymous,3,473,11484,4.12,"""Gold standard science"""
-anonymous,4,2896,11484,25.22,Mid-award termination
-anonymous,5,1838,11484,16,DEI/gender restrictions
-anonymous,6,1428,11484,12.43,Int'l collaboration limits
-anonymous,7,168,11484,1.46,Domestic-first framework
-anonymous,8,345,11484,3,Org. affiliation disqualification
-anonymous,9,84,11484,0.73,E-Verify mandate
-anonymous,10,228,11484,1.99,OMB direct binding authority
-anonymous,11,1592,11484,13.86,Conference pre-approval
-anonymous,12,541,11484,4.71,Professional membership restr.
-anonymous,13,1619,11484,14.1,Publication costs unallowable
-anonymous,14,788,11484,6.86,Public communication restricted
-anonymous,15,147,11484,1.28,Issue advocacy prohibition
-anonymous,16,2168,11484,18.88,Align w/ admin. policies
-anonymous,17,188,11484,1.64,Posting exemptions
-anonymous,18,197,11484,1.72,Nonprofit eligibility restr.
-anonymous,19,705,11484,6.14,OMB institutional oversight
-individual,1,25114,38265,65.63,Political control of awards
-individual,2,12577,38265,32.87,Peer review non-binding
-individual,3,1369,38265,3.58,"""Gold standard science"""
-individual,4,10822,38265,28.28,Mid-award termination
-individual,5,4212,38265,11.01,DEI/gender restrictions
-individual,6,4625,38265,12.09,Int'l collaboration limits
-individual,7,595,38265,1.55,Domestic-first framework
-individual,8,901,38265,2.35,Org. affiliation disqualification
-individual,9,2625,38265,6.86,E-Verify mandate
-individual,10,488,38265,1.28,OMB direct binding authority
-individual,11,4285,38265,11.2,Conference pre-approval
-individual,12,2277,38265,5.95,Professional membership restr.
-individual,13,4421,38265,11.55,Publication costs unallowable
-individual,14,2231,38265,5.83,Public communication restricted
-individual,15,1011,38265,2.64,Issue advocacy prohibition
-individual,16,6469,38265,16.91,Align w/ admin. policies
-individual,17,412,38265,1.08,Posting exemptions
-individual,18,730,38265,1.91,Nonprofit eligibility restr.
-individual,19,4542,38265,11.87,OMB institutional oversight
-organization,1,123,273,45.05,Political control of awards
-organization,2,67,273,24.54,Peer review non-binding
-organization,3,14,273,5.13,"""Gold standard science"""
-organization,4,107,273,39.19,Mid-award termination
-organization,5,40,273,14.65,DEI/gender restrictions
-organization,6,26,273,9.52,Int'l collaboration limits
-organization,7,4,273,1.47,Domestic-first framework
-organization,8,19,273,6.96,Org. affiliation disqualification
-organization,9,7,273,2.56,E-Verify mandate
-organization,10,11,273,4.03,OMB direct binding authority
-organization,11,35,273,12.82,Conference pre-approval
-organization,12,17,273,6.23,Professional membership restr.
-organization,13,40,273,14.65,Publication costs unallowable
-organization,14,25,273,9.16,Public communication restricted
-organization,15,19,273,6.96,Issue advocacy prohibition
-organization,16,57,273,20.88,Align w/ admin. policies
-organization,17,2,273,0.73,Posting exemptions
-organization,18,17,273,6.23,Nonprofit eligibility restr.
-organization,19,33,273,12.09,OMB institutional oversight
+anonymous,1,7309,11484,63.65,Political control of awards
+anonymous,2,3884,11484,33.82,Peer review non-binding
+anonymous,3,480,11484,4.18,"""Gold standard science"""
+anonymous,4,2938,11484,25.58,Mid-award termination
+anonymous,5,1858,11484,16.18,DEI/gender restrictions
+anonymous,6,1459,11484,12.7,Int'l collaboration limits
+anonymous,7,179,11484,1.56,Domestic-first framework
+anonymous,8,355,11484,3.09,Org. affiliation disqualification
+anonymous,9,89,11484,0.77,E-Verify mandate
+anonymous,10,239,11484,2.08,OMB direct binding authority
+anonymous,11,1623,11484,14.13,Conference pre-approval
+anonymous,12,557,11484,4.85,Professional membership restr.
+anonymous,13,1649,11484,14.36,Publication costs unallowable
+anonymous,14,805,11484,7.01,Public communication restricted
+anonymous,15,152,11484,1.32,Issue advocacy prohibition
+anonymous,16,2201,11484,19.17,Align w/ admin. policies
+anonymous,17,193,11484,1.68,Posting exemptions
+anonymous,18,199,11484,1.73,Nonprofit eligibility restr.
+anonymous,19,717,11484,6.24,OMB institutional oversight
+individual,1,25253,38265,66,Political control of awards
+individual,2,12703,38265,33.2,Peer review non-binding
+individual,3,1409,38265,3.68,"""Gold standard science"""
+individual,4,10956,38265,28.63,Mid-award termination
+individual,5,4268,38265,11.15,DEI/gender restrictions
+individual,6,4717,38265,12.33,Int'l collaboration limits
+individual,7,635,38265,1.66,Domestic-first framework
+individual,8,939,38265,2.45,Org. affiliation disqualification
+individual,9,2654,38265,6.94,E-Verify mandate
+individual,10,537,38265,1.4,OMB direct binding authority
+individual,11,4391,38265,11.48,Conference pre-approval
+individual,12,2336,38265,6.1,Professional membership restr.
+individual,13,4529,38265,11.84,Publication costs unallowable
+individual,14,2287,38265,5.98,Public communication restricted
+individual,15,1045,38265,2.73,Issue advocacy prohibition
+individual,16,6567,38265,17.16,Align w/ admin. policies
+individual,17,446,38265,1.17,Posting exemptions
+individual,18,756,38265,1.98,Nonprofit eligibility restr.
+individual,19,4590,38265,12,OMB institutional oversight
+organization,1,147,273,53.85,Political control of awards
+organization,2,85,273,31.14,Peer review non-binding
+organization,3,17,273,6.23,"""Gold standard science"""
+organization,4,132,273,48.35,Mid-award termination
+organization,5,50,273,18.32,DEI/gender restrictions
+organization,6,40,273,14.65,Int'l collaboration limits
+organization,7,7,273,2.56,Domestic-first framework
+organization,8,23,273,8.42,Org. affiliation disqualification
+organization,9,12,273,4.4,E-Verify mandate
+organization,10,18,273,6.59,OMB direct binding authority
+organization,11,50,273,18.32,Conference pre-approval
+organization,12,27,273,9.89,Professional membership restr.
+organization,13,54,273,19.78,Publication costs unallowable
+organization,14,36,273,13.19,Public communication restricted
+organization,15,28,273,10.26,Issue advocacy prohibition
+organization,16,78,273,28.57,Align w/ admin. policies
+organization,17,3,273,1.1,Posting exemptions
+organization,18,22,273,8.06,Nonprofit eligibility restr.
+organization,19,42,273,15.38,OMB institutional oversight
