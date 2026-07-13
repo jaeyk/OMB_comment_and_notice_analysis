@@ -36,11 +36,11 @@ Reference taxonomy for coding comment arguments in the "primary arguments for an
 
 ## Recoding log (post-hoc review of `data/processed/classification_results.csv`)
 
-A colleague's review of an OpenAI-based classification run (see [`CLASSIFICATION_RESULTS.md`](CLASSIFICATION_RESULTS.md)) identified three phrase-based recoding rules, applied by [`R/15_recode_classification_results.R`](../R/15_recode_classification_results.R):
+Maria Folino Gallo's review of an OpenAI-based classification run (see [`CLASSIFICATION_RESULTS.md`](CLASSIFICATION_RESULTS.md)) identified three phrase-based recoding rules, applied by [`R/15_recode_classification_results.R`](../R/15_recode_classification_results.R):
 
 1. **New topic #20, "Waste, fraud, and abuse protections"** (table above) — a primary argument cited by supporters, not present in the original 19-point list (expected, per the "pro-rule arguments are under-specified" note above — this list was built from an opposition-framed source). Detected via the phrase "waste, fraud, or/and abuse" (case-insensitive, comma-tolerant).
 2. **Topic #9 (E-Verify mandate) broadened** to also match "strengthening verification requirements" phrasing, not just literal "E-Verify" mentions — the same underlying provision (§200.303), described more casually.
-3. **Topic #19 (OMB institutional oversight authority) broadened** to match the general phrase "OMB oversight," wider than the original narrow Substack-sourced definition (OMB's specific new reporting-authority provision) — retained deliberately per the colleague's review, even though it's a broader usage than the source's own definition.
+3. **Topic #19 (OMB institutional oversight authority) broadened** to match the general phrase "OMB oversight," wider than the original narrow Substack-sourced definition (OMB's specific new reporting-authority provision) — retained deliberately per Maria Folino Gallo's review, even though it's a broader usage than the source's own definition.
 
 **Stance for all three is tied to the comment's own overall `rule_stance`, not hardcoded to `[support]`** — checked empirically before implementing, since the recoding request was based on the premise that these phrases are characteristically used by supporters:
 

@@ -175,7 +175,9 @@ answers a different question than the one we're asking.
 **Extension specific to this project — use the 19-point codebook as the
 hypothesis set, not just a single rule-level hypothesis.** Burnham's own
 examples use one hypothesis per document ("supports Trump" / "supports the
-proposition"), but `docs/CODEBOOK.md`'s 19 debate points give us a natural
+proposition"), but `docs/CODEBOOK.md`'s 19 debate points (sourced from
+Elizabeth Ginexi's ["Summary of Key Changes in OMB's Proposed..."](https://elizabethginexi.substack.com/p/summary-of-key-changes-in-ombs-proposed)
+Substack post) give us a natural
 per-topic hypothesis set instead of (or in addition to) a single
 rule-level support/oppose hypothesis — e.g. "the author supports restricting
 international research collaboration (§200.220)" alongside the generic

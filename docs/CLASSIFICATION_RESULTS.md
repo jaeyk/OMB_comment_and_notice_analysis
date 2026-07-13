@@ -47,6 +47,8 @@ One row per **distinct comment text** (not one row per raw comment — see "Comb
 | `preview` | A preview of the comment text (max observed length 5,000 characters — likely truncated at that length for very long comments; not necessarily the full text) |
 | `text_hash` | **A 16-character hash, computed with a different scheme than this project's own `text_hash`** (32-character MD5 in `R/04_prepare_analysis_dataset.R`/`R/05_prepare_stance_input.R`) — confirmed zero overlap between the two hash sets. Do not join on `text_hash` against this project's other files; it will silently match nothing. |
 
+The "19 topics" above are [`CODEBOOK.md`](CODEBOOK.md)'s taxonomy, sourced from Elizabeth Ginexi's ["Summary of Key Changes in OMB's Proposed..."](https://elizabethginexi.substack.com/p/summary-of-key-changes-in-ombs-proposed) Substack post (a secondary, opposition-framed summary — see that doc for the full caveat).
+
 ## Quick facts (computed directly from the file, 2026-07-12)
 
 - **44,060 rows** — vs. **44,227** unique texts in `data/processed/unique_texts_for_stance.csv` (this project's own dedup pass over the same underlying `comments_raw.csv`). **167 unique texts have no classification here.** Checked directly (2026-07-12); two different explanations, not one:

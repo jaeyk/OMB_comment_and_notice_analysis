@@ -1,6 +1,7 @@
-# Recodes data/processed/classification_results.csv (a colleague's OpenAI-
-# based classification run -- see docs/CLASSIFICATION_RESULTS.md) per a
-# post-hoc review of the output, adding three phrase-based topic rules:
+# Recodes data/processed/classification_results.csv (Betsy Pleasants's OpenAI-
+# based classification run -- see docs/CLASSIFICATION_RESULTS.md) per Maria
+# Folino Gallo's post-hoc review of the output, adding three phrase-based
+# topic rules:
 #
 #   Topic #20 (NEW, see docs/CODEBOOK.md's Task 2 addendum): "waste, fraud,
 #     or abuse" protections -- a primary pro-rule argument not covered by
