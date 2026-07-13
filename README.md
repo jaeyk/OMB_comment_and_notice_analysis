@@ -2,6 +2,14 @@
 
 Analysis of public comments submitted on [regulations.gov](https://www.regulations.gov/document/OMB-2026-0034-0001) in response to OMB's proposed rewrite of the Uniform Guidance (2 CFR Part 200), formally titled *"Regulation for Federal Financial Assistance."*
 
+## Authors
+
+- **Jae Yeon Kim** — Assistant Professor, Department of Public Policy, UNC-Chapel Hill. **Technical point of contact for this repo** — reach out at <jaekim@unc.edu> with questions about the code, pipeline, or reproducing results.
+- **Maria Folino Gallo** — Professor, Department of Epidemiology, UNC-Chapel Hill.
+- **Betsy Pleasants** — Postdoctoral Associate, Center for Women's Health Research, UNC-Chapel Hill.
+
+**On AI use**: we used AI assistance to build the data and analytic pipelines in this repo efficiently, but the code and results were checked manually, not taken as-is — e.g. reading through classification results directly, and making minor corrections using our own substantive/domain knowledge where the automated output missed something a subject-matter reader would catch.
+
 ## Docket context
 
 | Field | Value |
@@ -115,16 +123,25 @@ A targeted backfill, not a full re-run: of the 1,395 raw comments `classificatio
 
 Three goals (brainstormed, open to revision):
 
-### Goal 1 — Stance: support / opposed / mixed
+### Goal 1 — Stance: support / opposed / mixed / unclear
 
-Classify each public comment into one of three stance categories and report counts and proportions.
+Classify each public comment into one of these stance categories and report counts and proportions. (Originally scoped as 3 categories at planning time — see "Open questions" below for why `unclear` was added as an explicit 4th once the pipeline was actually built, not folded into `mixed` or excluded.)
 
 **Methodology, per Burnham (2024) — see [`docs/METHODS_NOTES.md`](docs/METHODS_NOTES.md):** stance and sentiment are distinct constructs (his running example: "So excited to see Trump out of the White House!" is negative stance, positive sentiment) — **do not use sentiment analysis (VADER, polarity dictionaries) as a stance classifier or proxy for one.** Instead, treat stance detection as entailment classification against explicit hypotheses (e.g. "the author supports OMB's proposed rewrite of the Uniform Guidance"). Recommended default: an NLI zero-shot classifier (e.g. DeBERTaV3 Large) — our comments are long-form and name the docket/rule directly, so context should generally be sufficient, unlike his short-document Twitter examples. Validate against multiple synonymous hypothesis phrasings (not just one) and a hand-labeled sample sized for a target confidence interval.
 
-Open questions, now with a recommended resolution (still to confirm):
+Open questions from early planning, both resolved once the pipeline was actually built (kept here for the history, not because they're still open):
 
-- **A fourth bucket for off-topic/unclassifiable comments?** The 3-category frame (support/opposed/mixed) has no home for spam or genuinely off-topic submissions (8 of 51,055 rows in `comments_raw.csv` have no comment text at all — see `docs/DATA_DICTIONARY.md`). **Recommended: exclude pre-classification with a documented count** — under the entailment framing these are comments that entail neither the support nor the oppose hypothesis, which is a distinct case from "mixed" (see below), not a variant of it.
-- **"Mixed" needs a working definition before coding starts.** **Recommended: operationalize directly from entailment scores** rather than an impressionistic definition — a comment that entails *both* the support and oppose hypotheses (or scores ambiguously between them near the decision threshold) is "mixed." This is a byproduct of the two-hypothesis NLI setup rather than a separately hand-defined category.
+- **A fourth bucket for off-topic/unclassifiable comments?** **Resolved as `unclear`** — a 4th category, not a pre-classification exclusion as originally proposed here. Both backends produce `support`/`oppose`/`mixed`/`unclear`; see the exact definition each backend uses below.
+- **"Mixed" needs a working definition before coding starts.** **Resolved, but differently per backend** — not a single answer. `classify_stance.py` (local NLI, secondary) operationalizes it from entailment scores as originally proposed here (entails both hypotheses, or scores ambiguously between them). `classify_stance_openai.py` (OpenAI, **primary** — the backend that produced this project's actual results) doesn't use scores at all; it asks the model directly for a discrete label against an explicit one-line definition per category, written into its system prompt. **Exact definitions actually used**, verbatim from that prompt:
+
+  ```text
+  support: the author supports the rule (or the specific topic).
+  oppose: the author opposes the rule (or the specific topic).
+  mixed: the author expresses both support and opposition.
+  unclear: (rule-level only) the comment does not express a clear position -- e.g. purely procedural text, or no substantive content.
+  ```
+
+  See `docs/METHODS_NOTES.md`'s Burnham section and `docs/CLASSIFICATION_RESULTS.md`'s Run details for more on why the two backends' definitions differ mechanically while answering the same question.
 
 Known complications (see `docs/DATA_DICTIONARY.md` for the actual numbers in this docket):
 

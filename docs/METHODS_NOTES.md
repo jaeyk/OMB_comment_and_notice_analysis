@@ -124,6 +124,15 @@ answers a different question than the one we're asking.
   off-topic text) are the separate not-classifiable bucket the README also
   asks about — this is a different case from "mixed" and should stay a
   distinct category, not be folded in.
+  **This score-based definition applies to `classify_stance.py` (the local
+  NLI backend) specifically — it's not how the actually-used primary
+  backend works.** `classify_stance_openai.py` doesn't compute an entailment
+  score at all; it asks the model directly for a discrete label against an
+  explicit one-line definition per category (support/oppose/mixed/unclear),
+  written into its system prompt. Both designs answer README's "mixed"
+  open question, just via different mechanisms — see
+  `docs/CLASSIFICATION_RESULTS.md`'s Run details section for the exact
+  definitions actually used to produce this project's real results.
 - **Context sufficiency should be less of a problem for us than for his
   Twitter examples.** His ambiguity cases arise from short documents that
   don't name the target (e.g., a tweet about Trump that never says "Trump").

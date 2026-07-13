@@ -7,6 +7,16 @@ Documents `data/processed/classification_results.csv` — a full stance/theme cl
 ## Run details
 
 - **Model**: `gpt-5-mini`, per the project's "Deterministic classification" reproducibility requirement (README).
+- **Category definitions, verbatim from `python/classify_stance_openai.py`'s system prompt** (the actual text sent to the model for every classification in this file — not the entailment-score-based definition in `docs/METHODS_NOTES.md`'s Burnham section, which describes the *other* backend, `classify_stance.py`; see that doc's note for why the two differ):
+
+  ```text
+  support: the author supports the rule (or the specific topic).
+  oppose: the author opposes the rule (or the specific topic).
+  mixed: the author expresses both support and opposition.
+  unclear: (rule-level only) the comment does not express a clear position -- e.g. purely procedural text, or no substantive content.
+  ```
+
+  `unclear` is rule-level only by design — the per-topic `topics_invoked` stance values are restricted to support/oppose/mixed (a topic isn't "invoked unclearly"; if a topic isn't discussed clearly enough to have a stance, it's simply not counted as invoked at all).
 - **Runtime / cost**: ~8 hours, ~$50 in OpenAI API costs for the initial classification run.
 - **Attachment/PDF text is not included in this run.** Comments whose webform text is exclusively non-meaningful boilerplate ("see attached," and equivalent variants) were **excluded pre-classification** rather than sent to the model with no real content to classify — this is the explanation for a chunk of the "167 missing texts" noted below, not an unexplained gap. See "Attachment-informed reclassification" below for the separate, later run that addresses this for the `rule_stance == "unclear"` subset.
 - **TODO**: exact script/version if not `python/classify_stance_openai.py` as committed (the column shape doesn't exactly match that script's documented output, so this was likely a modified/teammate version), hypothesis/prompt wording if it differs from `python/codebook_hypotheses.json`, and the run date.
