@@ -1,0 +1,16 @@
+{
+  "run_date": "2026-07-13",
+  "document_types": [
+    "Proposed Rule",
+    "Rule"
+  ],
+  "posted_date_from": "2026-04-14",
+  "posted_date_to": "2026-07-13",
+  "comment_end_date_on_or_before": "2026-07-13",
+  "months_window": 3,
+  "n_rules": 284,
+  "total_comments_posted": 32671,
+  "median_comments_posted": 1,
+  "max_comments_posted": 8796,
+  "n_rules_with_zero_comments": 101
+}
