@@ -171,3 +171,52 @@ Raw sources: [`topic_by_commenter_type_recoded_oppose.csv`](../outputs/classific
 - These are **distinct-text classifications propagated to raw comments**, not independently classified per raw comment — a single misclassified form letter affects every one of its `n_copies` raw comments at once.
 - The 1,153 QA-flagged rows (internal inconsistencies, topic-less long comments — "Quick facts" above) are included in these figures as-is, not excluded or corrected.
 - **TODO**: cross-check against `R/08_validate_stance.R`'s hand-labeled validation sample once available (see "Validation" section above) before treating these percentages as final.
+
+## Post-comment-period update: 1,267 late-arriving comments classified with the v2 codebook (2026-07-14)
+
+Everything above this section describes the run over `comments_raw.csv`'s original snapshot (taken 2026-07-09, 51,055 rows) and is **unchanged by this update** — nothing above was rerun, recomputed, or overwritten. This section documents a separate, additive analysis of comments that arrived *after* that snapshot, run through a new/parallel pipeline, not a correction to anything above.
+
+**Why this exists**: the docket's comment deadline was 2026-07-13. Re-checking the live docket via the regulations.gov API on 2026-07-14 found it had grown to 52,322 comments — 1,267 more than `comments_raw.csv`'s snapshot, almost entirely from the final rush before the deadline. `R/20_fetch_new_comments.R` fetched these directly via the API (bypassing the broken `get_comment_details()` documented in `docs/DATA_DICTIONARY.md`) and wrote them to `data/raw/comments_new_20260714T151838Z.csv`, in the exact same Title-Case schema as `comments_raw.csv` — verified column-for-column, HTML-entity-decoded to match the existing plain-text convention (live webform comments come back from the API as raw HTML; the original bulk export doesn't). **This file was deliberately kept separate from `comments_raw.csv`, not appended into it.**
+
+### Run details for this update
+
+- **Codebook**: `python/codebook_hypotheses_v2.json`, not the original `python/codebook_hypotheses.json` used for the run above. Same 19-topic base list, plus two changes matching `docs/CODEBOOK.md`'s Recoding log: topic 19 broadened from "OMB institutional oversight authority" to the general "OMB oversight" concern, and a new topic 20 ("waste, fraud, and abuse protections") — both defined **directly in the classification prompt** this time, rather than added post-hoc by `R/15`'s regex recode. See that JSON file's own header comment for exactly what changed and why the recoding log's third rule (E-Verify phrasing) wasn't carried over.
+- **Model**: `gpt-5-mini`, same as the original run — via `python/classify_stance_openai_v2.py`, which reuses `classify_stance_openai.py`'s prompt-building/schema/request logic unchanged (imported, not reimplemented), so results stay methodologically comparable except for the topic 19/20 definitions themselves.
+- **Scope**: 1,267 new raw comments → 969 unique texts (`R/21_prepare_new_comments_for_stance.R`, a scoped copy of `R/04`+`R/05`'s text_hash/dedup logic run against just this batch). All 969 classified in one pass, no retries needed.
+- **Cost**: 914,908 prompt + 699,088 completion tokens, ≈**$1.63** at $0.25/$2.00 per 1M tokens (in/out) — small, since this is ~2.9% the size of the original 44,227-text run.
+- **Output**: `data/processed/stance_classifications_openai_v2_new.csv` (969 rows, one per unique text) → joined onto all 1,267 raw comments by `R/22_join_new_comments_classification.R` → `data/processed/new_comments_with_stance_v2.csv`/`.rds`. Comparison tables below written to `outputs/classification_results/new_comments_v2_stance_comparison.csv` and `new_comments_v2_topic19_20_comparison.csv` (both tracked in git, same convention as this project's other small aggregate outputs).
+
+### Rule-level stance: original vs. new batch vs. combined
+
+| Stance | Original (n=50,022) | New batch only (n=1,267) | Combined (n=51,289) |
+| --- | --- | --- | --- |
+| oppose | 91.63% | 92.50% | 91.65% |
+| support | 5.77% | 1.34% | 5.66% |
+| unclear | 2.30% | 5.92% | 2.39% |
+| mixed | 0.30% | 0.24% | 0.29% |
+
+(Distinct-text basis for the new batch alone, 969 unique texts: 94.63% oppose / 3.72% unclear / 1.34% support / 0.31% mixed — see the raw CSV for both bases side by side.)
+
+**Reading this**: the combined totals barely move — 1,267 comments is only ~2.5% of the combined 51,289, so it can't shift the headline numbers much regardless of its own composition. But the new batch's *own* composition is notably different from the rest of the corpus: support is more than 4x lower (1.34% vs. 5.77%) and unclear is more than 2.5x higher (5.92% vs. 2.30%). A plausible explanation, not a proven one: the single dominant pro-rule form letter (2,383 copies, `docs/DATA_DICTIONARY.md`) reads as an organized campaign push, more likely front-loaded earlier in the comment period than submitted in a last-minute rush, while final-days submissions skew toward individually-written opposition that's more likely to land as `unclear` (thinner text, less polished argument). This is a hypothesis worth checking against submission-timing data (`Received Date`), not a conclusion.
+
+### Topic 19/20 invocation rate: original (recoded) vs. new batch (native v2)
+
+| Topic | Original (recoded, n=50,022) | New batch (v2 native, n=1,267) |
+| --- | --- | --- |
+| Topic 19 (OMB oversight) | 5,351 (10.70%) | 524 (41.36%) |
+| Topic 20 (waste, fraud, abuse) | 2,736 (5.47%) | 62 (4.89%) |
+
+**Topic 20 is a clean, comparable result** — 5.47% vs. 4.89% is well within the range you'd expect from ordinary sampling variation between two different subsets of comments, using two methodologically different but reasonable approaches (regex recode vs. native prompt definition).
+
+**Topic 19 is not comparable, and the 4x gap should not be read as "the new batch discusses OMB oversight four times as often."** It's much more likely a methodology artifact:
+
+- The **original** 10.70% comes from `R/15`'s narrow, literal regex match (`\bOMB\s+oversight\b`) applied to `topics_invoked_recoded`.
+- The **new batch**'s 41.36% comes from the v2 script's much broader prompt description — "OMB gaining greater oversight, authority, or control over federal grant-making and recipients generally" — judged directly, semantically, by the model.
+- **Spot-check (2026-07-14)**: of the 524 new-batch comments with topic 19 invoked, only 9 also invoke topic 10 ("OMB direct binding authority") — so this isn't simply topic 10/19 conflation. But reading several topic-19-only examples (e.g. `OMB-2026-0034-51084`, `-51086`, `-51087`) shows fairly generic opposition to "OMB's proposed rule" as a whole, without a distinct argument specifically about oversight/authority beyond opposing the rule in general.
+- **Open question, not resolved**: topic 19's v2 description may simply be too broad to function as a distinct category — since the entire docket is comments on an OMB-issued rule, almost any opposition comment can plausibly be read as touching "OMB gaining more control." Recommend tightening `codebook_hypotheses_v2.json`'s topic 19 wording (e.g. back toward the specific new-reporting-authority provision, or requiring the comment to name oversight/authority as its own point rather than as a byproduct of opposing the rule) before treating a future full-corpus v2 run's topic 19 numbers as meaningful, or before comparing them again against the original recoded numbers.
+
+### What this update does and doesn't do
+
+- Does **not** modify `comments_raw.csv`, `classification_results.csv`, `classification_results_combined.csv`, `classification_joined_raw.csv`, `classification_joined_with_attachments.csv`, or `classification_joined_final.csv` — every number in every section above this one is exactly as it was before this update.
+- Does **not** merge the 1,267 new comments into the main `comments_latest.rds`/pipeline — they live in their own parallel files (`data/processed/new_comments_latest.rds`, `new_comments_with_stance_v2.csv`) pending a decision on whether/how to fold them into the main corpus.
+- **TODO**: if the new comments are later merged into `comments_raw.csv`, this batch would need to be reclassified with the *original* `codebook_hypotheses.json` (or the whole corpus reclassified with v2) to keep one consistent scheme end to end — right now old and new comments are classified under two different topic-19/20 definitions, which is fine for this exploratory comparison but not for a final combined dataset.

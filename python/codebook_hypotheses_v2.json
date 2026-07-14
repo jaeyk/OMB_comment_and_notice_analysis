@@ -1,0 +1,132 @@
+{
+  "_comment": "v2 of codebook_hypotheses.json -- see docs/CODEBOOK.md's 'Recoding log' section for full provenance. That log describes three phrase-based rules Maria Folino Gallo identified post-hoc and R/15_recode_classification_results.R applied by regex to already-classified output, because re-running the (expensive, ~44k-call) classification from scratch wasn't worth it just for a recode. This file instead bakes the same two substantive changes directly into the topic list a fresh classification run would use, so the model itself weighs these as first-class topics rather than a keyword match applied after the fact. Differences from codebook_hypotheses.json: (1) topic 19's description is broadened from the narrow original 'OMB institutional oversight authority' framing to the general 'OMB oversight' concern the recoding log found comments actually invoking (18 of 19 phrase-matches were opponents, the reverse of the recoding request's premise -- see CODEBOOK.md); (2) topic 20 'Waste, fraud, and abuse protections' is added, covering the primary pro-rule argument the original 19-point list under-specifies (that list was built from an opposition-framed source -- see CODEBOOK.md's 'Using this codebook' note). The E-Verify broadening (topic 9 in the recoding log) is NOT carried over here because it's a narrow phrasing variant of an existing well-defined topic, not a new argument the model needs a new category to reason about -- rely on the model's own semantic matching for that instead of a topic change. Everything else is identical to codebook_hypotheses.json. Used by classify_stance_openai_v2.py.",
+
+  "rule": {
+    "label": "Overall rule",
+    "section": null,
+    "description": "OMB's proposed rule"
+  },
+
+  "topics": [
+    {
+      "id": 1,
+      "label": "Political control of grant awards",
+      "section": "200.205",
+      "description": "political appointees reviewing and blocking grant awards"
+    },
+    {
+      "id": 2,
+      "label": "Peer review loses binding status",
+      "section": "200.205(d)",
+      "description": "peer review being advisory instead of binding"
+    },
+    {
+      "id": 3,
+      "label": "\"Gold standard science\" undefined test",
+      "section": "200.205",
+      "description": "the undefined \"gold standard science\" requirement"
+    },
+    {
+      "id": 4,
+      "label": "Mid-award grant termination",
+      "section": "200.340",
+      "description": "agencies terminating grants mid-award without a fraud finding"
+    },
+    {
+      "id": 5,
+      "label": "DEI and gender research restrictions",
+      "section": "200.300",
+      "description": "restricting funding for DEI and gender-related research"
+    },
+    {
+      "id": 6,
+      "label": "International collaboration limits",
+      "section": "200.220",
+      "description": "limiting international research collaboration"
+    },
+    {
+      "id": 7,
+      "label": "Domestic-first research framework",
+      "section": "200.202(e)",
+      "description": "requiring extra approval for international research funding"
+    },
+    {
+      "id": 8,
+      "label": "Organizational affiliation disqualification",
+      "section": "200.206",
+      "description": "disqualifying applicants based on organizational affiliations"
+    },
+    {
+      "id": 9,
+      "label": "E-Verify mandate",
+      "section": "200.303",
+      "description": "requiring E-Verify enrollment for grant recipients"
+    },
+    {
+      "id": 10,
+      "label": "OMB direct binding authority",
+      "section": null,
+      "description": "making OMB guidance legally binding"
+    },
+    {
+      "id": 11,
+      "label": "Conference attendance pre-approval",
+      "section": "200.432",
+      "description": "requiring pre-approval for conference travel costs"
+    },
+    {
+      "id": 12,
+      "label": "Professional membership restrictions",
+      "section": "200.454",
+      "description": "restricting professional membership and journal costs"
+    },
+    {
+      "id": 13,
+      "label": "Publication costs presumptively unallowable",
+      "section": "200.461",
+      "description": "making publication costs presumptively unallowable"
+    },
+    {
+      "id": 14,
+      "label": "Public communication restricted",
+      "section": "200.421",
+      "description": "restricting public communication costs"
+    },
+    {
+      "id": 15,
+      "label": "Issue advocacy prohibition",
+      "section": "200.450",
+      "description": "prohibiting issue-advocacy funding"
+    },
+    {
+      "id": 16,
+      "label": "Program goals must align with administration policies",
+      "section": "200.202",
+      "description": "requiring grant programs to align with administration policies"
+    },
+    {
+      "id": 17,
+      "label": "Funding opportunity posting exemptions",
+      "section": "200.204",
+      "description": "exempting funding competitions from public posting"
+    },
+    {
+      "id": 18,
+      "label": "Nonprofit eligibility restrictions",
+      "section": "200.202(d)",
+      "description": "restricting nonprofit eligibility for grants"
+    },
+    {
+      "id": 19,
+      "label": "OMB oversight",
+      "section": null,
+      "description": "OMB gaining greater oversight, authority, or control over federal grant-making and recipients generally"
+    },
+    {
+      "id": 20,
+      "label": "Waste, fraud, and abuse protections",
+      "section": null,
+      "description": "the rule improving protections against waste, fraud, or abuse in federal grant spending"
+    }
+  ]
+}

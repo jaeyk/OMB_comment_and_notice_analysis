@@ -74,6 +74,7 @@ def build_system_prompt(codebook):
     topic_lines = "\n".join(
         f"  {t['id']}. {t['label']} ({t['description']})" for t in codebook["topics"]
     )
+    n_topics = len(codebook["topics"])
     return f"""You are classifying a public comment submitted on regulations.gov about {codebook['rule']['description']}.
 
 Definitions (stance is NOT the same as sentiment/tone -- classify what position the author is taking, not how they say it):
@@ -82,7 +83,7 @@ Definitions (stance is NOT the same as sentiment/tone -- classify what position 
 - mixed: the author expresses both support and opposition.
 - unclear: (rule-level only) the comment does not express a clear position -- e.g. purely procedural text, or no substantive content.
 
-The 19 topics this rule covers:
+The {n_topics} topics this rule covers:
 {topic_lines}
 
 Task: read the comment and return:

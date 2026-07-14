@@ -1,0 +1,17 @@
+stance,n,pct,basis,set
+oppose,45835,91.63,raw_comments,original
+support,2887,5.77,raw_comments,original
+unclear,1152,2.3,raw_comments,original
+mixed,148,0.3,raw_comments,original
+oppose,1172,92.5,raw_comments,new_only
+unclear,75,5.92,raw_comments,new_only
+support,17,1.34,raw_comments,new_only
+mixed,3,0.24,raw_comments,new_only
+oppose,47007,91.65,raw_comments,combined
+support,2904,5.66,raw_comments,combined
+unclear,1227,2.39,raw_comments,combined
+mixed,151,0.29,raw_comments,combined
+oppose,917,94.63,distinct_texts,new_only
+unclear,36,3.72,distinct_texts,new_only
+support,13,1.34,distinct_texts,new_only
+mixed,3,0.31,distinct_texts,new_only

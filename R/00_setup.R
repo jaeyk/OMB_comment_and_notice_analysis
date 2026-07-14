@@ -43,8 +43,11 @@ if (length(api_keys) == 0 || identical(api_keys, "")) {
       "https://open.gsa.gov/api/regulationsgov/."
     )
   }
-  api_keys <- trimws(strsplit(api_keys, ",")[[1]])
 }
+# Comma-separated keys are supported from either source (Keychain or env
+# var) so multiple keys can be cycled through to raise the effective
+# per-docket rate-limit budget.
+api_keys <- trimws(strsplit(api_keys, ",")[[1]])
 
 DOCKET_ID   <- "OMB-2026-0034"
 DOCUMENT_ID <- "OMB-2026-0034-0001"

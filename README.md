@@ -119,6 +119,37 @@ A targeted backfill, not a full re-run: of the 1,395 raw comments `classificatio
 
 **Setup**: `pip install -r python/requirements-attachments.txt` (adds `requests`, `pdfplumber`, `python-docx` on top of the OpenAI backend's requirements). Verified empirically (2026-07-13): `downloads.regulations.gov` needs no API key, just a normal browser User-Agent (the bare 403 is a CloudFront bot block, not auth). Once R/19 has run, `R/17_stance_topic_figures.R` automatically picks up `classification_joined_final.csv` instead of the pre-attachment file — rerun it to refresh the figures/tables under `outputs/classification_results/`.
 
+### Post-comment-period update: comments received after the 2026-07-13 deadline (added 2026-07-14)
+
+`comments_raw.csv` (above) is a snapshot taken 2026-07-09, before the docket's 2026-07-13 comment deadline. Re-checking the live docket via the API on 2026-07-14 found it had grown to 52,322 comments — **1,267 new comments**, mostly posted in the final rush before the deadline, not yet in `comments_raw.csv` or any of the classification results above. Rather than re-pulling/overwriting the provided snapshot, this batch was fetched and classified as a separate, additive side-pipeline — nothing above this section was rerun or changed.
+
+| Step | Does |
+| --- | --- |
+| `R/20_fetch_new_comments.R` | Diffs the live docket's comment-id list against `comments_raw.csv`, fetches each new id directly via the API (bypassing `get_comment_details()`'s known bug above), and writes `data/raw/comments_new_<timestamp>.csv` in the exact same schema as `comments_raw.csv` — kept as a separate file, not appended into it. |
+| `R/21_prepare_new_comments_for_stance.R` | Scoped copy of `R/04`+`R/05`'s text_hash/dedup logic, run against just the new-comments file → `data/processed/unique_texts_for_stance_new.csv` (1,267 new comments → 969 unique texts). |
+| `python/classify_stance_openai_v2.py` | Classifies those 969 unique texts using `python/codebook_hypotheses_v2.json` — the same 19-topic list, but topic 19 broadened to the general "OMB oversight" concern and a new topic 20 ("waste, fraud, and abuse protections") defined natively in the prompt, rather than via `R/15`'s post-hoc regex recode (see `docs/CODEBOOK.md`'s Recoding log for why those two changes existed in the first place). ~$1.63, `gpt-5-mini`. |
+| `R/22_join_new_comments_classification.R` | Joins the classifications back onto all 1,267 new comments and compares against the existing corpus's `classification_joined_final.csv` — results below. |
+
+**Rule-level stance, raw comment basis** ([`new_comments_v2_stance_comparison.csv`](outputs/classification_results/new_comments_v2_stance_comparison.csv)):
+
+| Stance | Original (n=50,022) | New batch only (n=1,267) | Combined (n=51,289) |
+| --- | --- | --- | --- |
+| oppose | 91.63% | 92.50% | 91.65% |
+| support | 5.77% | 1.34% | 5.66% |
+| unclear | 2.30% | 5.92% | 2.39% |
+| mixed | 0.30% | 0.24% | 0.29% |
+
+**Reading this**: the combined picture barely moves — the new batch is only ~2.5% of the total, so it can't shift the headline numbers much. But the new batch's *own* composition looks different from the rest of the corpus: support is more than 4x lower (1.34% vs. 5.77%) and unclear is more than 2.5x higher (5.92% vs. 2.30%). Plausible read: the dominant pro-rule form letter (2,383 copies) was likely submitted earlier in the comment period as an organized push, while the final-days rush skews toward individually-written, less-organized opposition — consistent with, though not proof of, the higher `unclear` rate.
+
+**Topic 19/20 invocation rate** ([`new_comments_v2_topic19_20_comparison.csv`](outputs/classification_results/new_comments_v2_topic19_20_comparison.csv)):
+
+| Topic | Original (recoded, n=50,022) | New batch (v2 native, n=1,267) |
+| --- | --- | --- |
+| Topic 19 (OMB oversight) | 10.70% | 41.36% |
+| Topic 20 (waste, fraud, abuse) | 5.47% | 4.89% |
+
+**Topic 20 is a clean, comparable read** — the two methods (old regex recode, new native prompt definition) land within a point of each other. **Topic 19 is not** — the 4x jump is almost certainly a methodology artifact, not a real change in what commenters discuss: the original number comes from a narrow literal-phrase regex match, while the new number comes from the v2 script's much broader description ("OMB gaining greater oversight, authority, or control over federal grant-making and recipients generally") being judged directly by the model. Spot-checking the new batch: only 9 of the 524 topic-19-invoked comments also invoke topic 10 ("OMB direct binding authority"), and reading several topic-19-only examples shows fairly generic opposition to "OMB's proposed rule" without a distinct oversight-specific argument. **Open question, not resolved**: topic 19's v2 description may be too broad to be a meaningfully distinct category (almost any comment opposing an OMB-issued rule can be read as touching "OMB gaining more control") — worth tightening `codebook_hypotheses_v2.json`'s topic 19 wording before treating its rate as comparable across runs.
+
 ## Objectives
 
 Three goals:
