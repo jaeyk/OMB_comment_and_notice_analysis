@@ -6,7 +6,7 @@ Analysis of public comments submitted on [regulations.gov](https://www.regulatio
 
 - **Jae Yeon Kim** — Assistant Professor, Department of Public Policy, UNC-Chapel Hill. **Technical point of contact for this repo** — reach out at <jaekim@unc.edu> with questions about the code, pipeline, or reproducing results.
 - **Maria Folino Gallo** — Professor, Department of Epidemiology, UNC-Chapel Hill.
-- **Betsy Pleasants** — Postdoctoral Associate, Center for Women's Health Research, UNC-Chapel Hill.
+- **Betsy Pleasants** — Postdoctoral Associate, Carolina Population Center, UNC-Chapel Hill.
 
 **On AI use**: we used AI assistance to build the data and analytic pipelines in this repo efficiently, but the code and results were checked manually, not taken as-is — e.g. reading through classification results directly, and making minor corrections using our own substantive/domain knowledge where the automated output missed something a subject-matter reader would catch.
 

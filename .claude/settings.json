@@ -22,7 +22,22 @@
       "Bash(Rscript -e 'cat\\(\"keyring\" %in% installed.packages\\(\\)[,1]\\)')",
       "Bash(Rscript -e 'install.packages\\(\"keyring\", repos = \"https://cloud.r-project.org\", quiet = TRUE\\)')",
       "Bash(Rscript -e 'library\\(keyring\\); cat\\(backend_macos\\(\\)$name %||% \"keyring loaded OK\\\\n\"\\)')",
-      "Bash(Rscript -e 'library\\(keyring\\); print\\(default_backend\\(\\)\\)')"
+      "Bash(Rscript -e 'library\\(keyring\\); print\\(default_backend\\(\\)\\)')",
+      "Bash(curl -s 'https://api.regulations.gov/v4/documents?filter%5BpostedDate%5D%5Bge%5D=2026-04-13&filter%5BpostedDate%5D%5Ble%5D=2026-07-13&filter%5BdocumentType%5D=Proposed%20Rule&page%5Bsize%5D=5&api_key=__CMDSUB_OUTPUT__' -o /private/tmp/claude-501/-Users-jaeyeonkim-Documents-OMB-comment-and-notice-analysis/b7209281-1bac-4e40-b342-249b4cf0eb57/scratchpad/prop_rule.json -w 'HTTP %{http_code}\\\\n')",
+      "Bash(curl -s 'https://api.regulations.gov/v4/comments?filter%5BdocketId%5D=OMB-2026-0034&page%5Bsize%5D=5&api_key=__CMDSUB_OUTPUT__' -o /private/tmp/claude-501/-Users-jaeyeonkim-Documents-OMB-comment-and-notice-analysis/b7209281-1bac-4e40-b342-249b4cf0eb57/scratchpad/comment_count_test2.json -w 'HTTP %{http_code}\\\\n')",
+      "Bash(curl -s 'https://api.regulations.gov/v4/documents?filter%5BpostedDate%5D%5Bge%5D=2026-04-13&filter%5BpostedDate%5D%5Ble%5D=2026-07-13&filter%5BdocumentType%5D=Proposed%20Rule&filter%5BcommentEndDate%5D%5Ble%5D=2026-07-13&page%5Bsize%5D=5&api_key=__CMDSUB_OUTPUT__' -o /private/tmp/claude-501/-Users-jaeyeonkim-Documents-OMB-comment-and-notice-analysis/b7209281-1bac-4e40-b342-249b4cf0eb57/scratchpad/prop_rule_closed.json -w 'HTTP %{http_code}\\\\n')",
+      "Bash(curl -s 'https://api.regulations.gov/v4/documents?filter%5BpostedDate%5D%5Bge%5D=2026-01-13&filter%5BpostedDate%5D%5Ble%5D=2026-07-13&filter%5BdocumentType%5D=Proposed%20Rule&filter%5BcommentEndDate%5D%5Ble%5D=2026-07-13&page%5Bsize%5D=5&api_key=__CMDSUB_OUTPUT__' -o /private/tmp/claude-501/-Users-jaeyeonkim-Documents-OMB-comment-and-notice-analysis/b7209281-1bac-4e40-b342-249b4cf0eb57/scratchpad/prop_rule_closed6.json -w 'HTTP %{http_code}\\\\n')",
+      "Bash(curl -s 'https://api.regulations.gov/v4/comments?filter%5BcommentOnId%5D=OMB-2026-0034-0001&page%5Bsize%5D=5&api_key=__CMDSUB_OUTPUT__' -o /private/tmp/claude-501/-Users-jaeyeonkim-Documents-OMB-comment-and-notice-analysis/b7209281-1bac-4e40-b342-249b4cf0eb57/scratchpad/commenton_test.json -w 'HTTP %{http_code}\\\\n')",
+      "Bash(curl -s https://api.regulations.gov/v4/documents/OMB-2026-0034-0001?api_key=__CMDSUB_OUTPUT__)",
+      "Bash(curl -s 'https://api.regulations.gov/v4/comments?filter%5BcommentOnId%5D=09000064b92fce3b&page%5Bsize%5D=5&api_key=__CMDSUB_OUTPUT__')",
+      "Bash(curl -s 'https://api.regulations.gov/v4/documents?filter%5BpostedDate%5D%5Bge%5D=2026-04-13&filter%5BpostedDate%5D%5Ble%5D=2026-07-13&filter%5BdocumentType%5D=Rule&filter%5BcommentEndDate%5D%5Ble%5D=2026-07-13&page%5Bsize%5D=5&api_key=__CMDSUB_OUTPUT__' -o /private/tmp/claude-501/-Users-jaeyeonkim-Documents-OMB-comment-and-notice-analysis/b7209281-1bac-4e40-b342-249b4cf0eb57/scratchpad/rule_closed.json -w 'HTTP %{http_code}\\\\n')",
+      "Bash(curl -s 'https://api.regulations.gov/v4/documents?filter%5BpostedDate%5D%5Bge%5D=2026-04-13&filter%5BdocumentType%5D=Proposed%20Rule&page%5Bsize%5D=300&api_key=__CMDSUB_OUTPUT__')",
+      "Bash(curl -sv 'https://api.regulations.gov/v4/comments?filter%5BcommentOnId%5D=09000064b911d1de&page%5Bsize%5D=5&api_key=__CMDSUB_OUTPUT__')",
+      "Bash(Rscript R/21_prepare_new_comments_for_stance.R data/raw/comments_new_20260714T151838Z.csv)",
+      "Bash(python/.venv/bin/python3 -c \"import openai; print\\('openai ok', openai.__version__\\)\")",
+      "Bash(python/.venv/bin/python3 python/classify_stance_openai_v2.py --input data/processed/unique_texts_for_stance_new.csv --output data/processed/stance_classifications_openai_v2_new.csv --price-in-per-1m 0.25 --price-out-per-1m 2.00)",
+      "Bash(Rscript -e 'tryCatch\\({parse\\(\"R/22_join_new_comments_classification.R\"\\); cat\\(\"OK: parses cleanly\\\\n\"\\)}, error=function\\(e\\) cat\\(\"PARSE ERROR:\", conditionMessage\\(e\\), \"\\\\n\"\\)\\)')",
+      "Bash(Rscript R/22_join_new_comments_classification.R)"
     ]
   }
 }
