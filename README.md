@@ -227,6 +227,8 @@ data/
     comments_meta_<stamp>.rds
     manifest_comments_meta_<stamp>.json
     comment_details/<id>.rds     # not currently populated -- R/03 is broken, see Data acquisition above
+    comments_new_<stamp>.csv     # R/20 output -- comments posted after the comments_raw.csv snapshot, same schema, NOT merged in
+    comments_raw_pre_<date>_backup.csv  # timestamped backup taken before appending anything into comments_raw.csv
   processed/                     # analysis-ready output (gitignored)
     comments_latest.rds/.csv           # R/04 output
     unique_texts_for_stance.csv        # R/05 output
@@ -235,6 +237,10 @@ data/
     comments_with_stance_<stamp>.rds/.csv  # R/06 output (full join)
     length_and_citations.csv           # R/12 output (per-comment values backing Table 4's summary)
     commenter_classification.csv       # R/13 output (comment_id, commenter_type, org_type -- TRACKED in git, see .gitignore)
+    new_comments_latest.rds/.csv           # R/21 output -- R/04's logic scoped to just the post-deadline batch
+    unique_texts_for_stance_new.csv        # R/21 output -- R/05's logic scoped to just the post-deadline batch
+    stance_classifications_openai_v2_new.csv  # python/classify_stance_openai_v2.py output, new batch only
+    new_comments_with_stance_v2.rds/.csv   # R/22 output (full join, new batch only)
   validation/                    # hand-coding sample + results (tracked, NOT gitignored -- small, documents validation)
     stance_validation_sample.csv       # R/07 output; human_stance/human_notes filled in by hand
     manifest.json                      # R/07's random seed + sampling parameters
@@ -257,11 +263,16 @@ docs/
   geographic_mentions_by_state.csv   # R/14 output (Table 6 source)
   geographic_mentions_by_region.csv  # R/14 output (Table 6 source)
 R/                                # extraction + analysis-input pipeline (see Data acquisition / Classification pipeline above)
-  00_setup.R … 17_stance_topic_figures.R, run_pipeline.R
+  00_setup.R … 19_finalize_attachment_topics.R, run_pipeline.R
+  20_fetch_new_comments.R          # fetches comments posted after the comments_raw.csv snapshot, via the API directly
+  21_prepare_new_comments_for_stance.R  # R/04+R/05's logic, scoped to just that new batch
+  22_join_new_comments_classification.R # joins v2 classifications back onto the new batch, compares vs. the original corpus
 python/                           # stance/theme classification (Goal 1/2) -- see Classification pipeline above
-  codebook_hypotheses.json       # support/oppose hypothesis text per codebook topic (local NLI backend)
+  codebook_hypotheses.json       # support/oppose hypothesis text per codebook topic (local NLI backend); 19 topics, original scheme
+  codebook_hypotheses_v2.json    # topic 19 broadened + new topic 20 defined directly in-prompt, see docs/CODEBOOK.md's Recoding log
   classify_stance.py             # local NLI backend
   classify_stance_openai.py      # OpenAI (in-context) backend -- alternative, see README above
+  classify_stance_openai_v2.py   # same as above, pointed at codebook_hypotheses_v2.json -- used for the post-deadline batch
   requirements.txt                # local NLI backend deps (transformers, torch)
   requirements-openai.txt         # OpenAI backend deps (openai)
 misc/
@@ -277,6 +288,8 @@ outputs/                          # task 1/2 results, written by R/06
     topic_by_commenter_type_recoded.csv
     topic_by_commenter_type_recoded_oppose.csv   # topic invocation rate, oppose-stance invocations only
     topic_by_commenter_type_recoded_support.csv  # topic invocation rate, support-stance invocations only
+    new_comments_v2_stance_comparison.csv        # R/22 output -- original vs. new-batch vs. combined rule_stance
+    new_comments_v2_topic19_20_comparison.csv    # R/22 output -- topic 19/20 invocation rate, original vs. new batch
     figures/
       stance_by_commenter_type.png
       topic_by_commenter_type_original.png

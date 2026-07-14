@@ -189,3 +189,12 @@ not be run against real data until the upstream bug is fixed or worked around
 (e.g., monkey-patching `extract_attrs` before calling `get_comment_details`) —
 flag this to `judgelord/regulationsdotgov` upstream if pursuing a fix.
 `R/04` should be re-pointed at the CSV instead of `data/raw/comment_details/`.
+
+**Update (2026-07-14)**: the "detect new comments arriving before the
+deadline" need above is now implemented, post-deadline rather than before it
+— `R/20_fetch_new_comments.R` fetches comments posted after this snapshot
+directly via the API (also bypassing `get_comment_details()`, same bug),
+writing them to a separate `comments_new_<stamp>.csv` in this file's exact
+schema rather than modifying `comments_raw.csv` itself. See
+`docs/CLASSIFICATION_RESULTS.md`'s "Post-comment-period update" section for
+what was found (1,267 new comments) and how they were classified.
