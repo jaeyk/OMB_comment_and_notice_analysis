@@ -1,0 +1,46 @@
+commenter_type,topic_id,n,group_total,pct,topic_label
+anonymous,1,12,11710,0.1,Political control of awards
+anonymous,2,25,11710,0.21,Peer review non-binding
+anonymous,3,9,11710,0.08,"""Gold standard science"""
+anonymous,4,4,11710,0.03,Mid-award termination
+anonymous,5,30,11710,0.26,DEI/gender restrictions
+anonymous,6,21,11710,0.18,Int'l collaboration limits
+anonymous,7,13,11710,0.11,Domestic-first framework
+anonymous,8,7,11710,0.06,Org. affiliation disqualification
+anonymous,9,6,11710,0.05,E-Verify mandate
+anonymous,10,4,11710,0.03,OMB direct binding authority
+anonymous,11,12,11710,0.1,Conference pre-approval
+anonymous,12,6,11710,0.05,Professional membership restr.
+anonymous,13,10,11710,0.09,Publication costs unallowable
+anonymous,14,2,11710,0.02,Public communication restricted
+anonymous,15,12,11710,0.1,Issue advocacy prohibition
+anonymous,16,20,11710,0.17,Align w/ admin. policies
+anonymous,17,1,11710,0.01,Posting exemptions
+anonymous,18,16,11710,0.14,Nonprofit eligibility restr.
+anonymous,19,26,11710,0.22,OMB oversight*
+anonymous,20,9,11710,0.08,Waste/fraud/abuse protections
+individual,1,29,39283,0.07,Political control of awards
+individual,2,84,39283,0.21,Peer review non-binding
+individual,3,66,39283,0.17,"""Gold standard science"""
+individual,4,2609,39283,6.64,Mid-award termination
+individual,5,61,39283,0.16,DEI/gender restrictions
+individual,6,28,39283,0.07,Int'l collaboration limits
+individual,7,11,39283,0.03,Domestic-first framework
+individual,8,13,39283,0.03,Org. affiliation disqualification
+individual,9,2595,39283,6.61,E-Verify mandate
+individual,10,6,39283,0.02,OMB direct binding authority
+individual,11,10,39283,0.03,Conference pre-approval
+individual,12,8,39283,0.02,Professional membership restr.
+individual,13,16,39283,0.04,Publication costs unallowable
+individual,15,39,39283,0.1,Issue advocacy prohibition
+individual,16,36,39283,0.09,Align w/ admin. policies
+individual,17,4,39283,0.01,Posting exemptions
+individual,18,20,39283,0.05,Nonprofit eligibility restr.
+individual,19,2611,39283,6.65,OMB oversight*
+individual,20,2641,39283,6.72,Waste/fraud/abuse protections
+organization,8,1,296,0.34,Org. affiliation disqualification
+organization,9,1,296,0.34,E-Verify mandate
+organization,13,1,296,0.34,Publication costs unallowable
+organization,15,2,296,0.68,Issue advocacy prohibition
+organization,16,1,296,0.34,Align w/ admin. policies
+organization,19,4,296,1.35,OMB oversight*

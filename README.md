@@ -129,6 +129,7 @@ A targeted backfill, not a full re-run: of the 1,395 raw comments `classificatio
 | `R/21_prepare_new_comments_for_stance.R` | Scoped copy of `R/04`+`R/05`'s text_hash/dedup logic, run against just the new-comments file → `data/processed/unique_texts_for_stance_new.csv` (1,267 new comments → 969 unique texts). |
 | `python/classify_stance_openai_v2.py` | Classifies those 969 unique texts using `python/codebook_hypotheses_v2.json` — the same 19-topic list, but topic 19 broadened to the general "OMB oversight" concern and a new topic 20 ("waste, fraud, and abuse protections") defined natively in the prompt, rather than via `R/15`'s post-hoc regex recode (see `docs/CODEBOOK.md`'s Recoding log for why those two changes existed in the first place). ~$1.63, `gpt-5-mini`. |
 | `R/22_join_new_comments_classification.R` | Joins the classifications back onto all 1,267 new comments and compares against the existing corpus's `classification_joined_final.csv` — results below. |
+| `R/23_combined_topic_heatmaps.R` | Rebuilds R/17's topic × commenter-type heatmap over the combined (original + new) corpus, for a direct visual consistency check against the original-only heatmaps — see `docs/CLASSIFICATION_RESULTS.md` for the figures and cell-by-cell diff. |
 
 **Rule-level stance, raw comment basis** ([`new_comments_v2_stance_comparison.csv`](outputs/classification_results/new_comments_v2_stance_comparison.csv)):
 
@@ -149,6 +150,8 @@ A targeted backfill, not a full re-run: of the 1,395 raw comments `classificatio
 | Topic 20 (waste, fraud, abuse) | 5.47% | 4.89% |
 
 **Topic 20 is a clean, comparable read** — the two methods (old regex recode, new native prompt definition) land within a point of each other. **Topic 19 is not** — the 4x jump is almost certainly a methodology artifact, not a real change in what commenters discuss: the original number comes from a narrow literal-phrase regex match, while the new number comes from the v2 script's much broader description ("OMB gaining greater oversight, authority, or control over federal grant-making and recipients generally") being judged directly by the model. Spot-checking the new batch: only 9 of the 524 topic-19-invoked comments also invoke topic 10 ("OMB direct binding authority"), and reading several topic-19-only examples shows fairly generic opposition to "OMB's proposed rule" without a distinct oversight-specific argument. **Open question, not resolved**: topic 19's v2 description may be too broad to be a meaningfully distinct category (almost any comment opposing an OMB-issued rule can be read as touching "OMB gaining more control") — worth tightening `codebook_hypotheses_v2.json`'s topic 19 wording before treating its rate as comparable across runs.
+
+**Combined topic × commenter-type heatmaps** (`R/23_combined_topic_heatmaps.R`, see `docs/CLASSIFICATION_RESULTS.md` for the figures): rebuilding the full topic-invocation heatmap over all 51,289 comments (original + new) and diffing it cell-by-cell against the original-only version shows the pattern is consistent — max shift 1.82 percentage points across all 60 (topic × commenter-type) cells, mean absolute shift 0.30pp, none shifting by ≥2pp. Adding the post-deadline batch doesn't change which topics dominate for which commenter type.
 
 ## Objectives
 

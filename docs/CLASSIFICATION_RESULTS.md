@@ -215,8 +215,27 @@ Everything above this section describes the run over `comments_raw.csv`'s origin
 - **Spot-check (2026-07-14)**: of the 524 new-batch comments with topic 19 invoked, only 9 also invoke topic 10 ("OMB direct binding authority") — so this isn't simply topic 10/19 conflation. But reading several topic-19-only examples (e.g. `OMB-2026-0034-51084`, `-51086`, `-51087`) shows fairly generic opposition to "OMB's proposed rule" as a whole, without a distinct argument specifically about oversight/authority beyond opposing the rule in general.
 - **Open question, not resolved**: topic 19's v2 description may simply be too broad to function as a distinct category — since the entire docket is comments on an OMB-issued rule, almost any opposition comment can plausibly be read as touching "OMB gaining more control." Recommend tightening `codebook_hypotheses_v2.json`'s topic 19 wording (e.g. back toward the specific new-reporting-authority provision, or requiring the comment to name oversight/authority as its own point rather than as a byproduct of opposing the rule) before treating a future full-corpus v2 run's topic 19 numbers as meaningful, or before comparing them again against the original recoded numbers.
 
+### Combined heatmaps: is the topic x commenter-type pattern consistent with the original? (2026-07-14)
+
+`R/23_combined_topic_heatmaps.R` rebuilds R/17's topic × commenter-type heatmap (recoded scheme, plus oppose-only/support-only splits) over the **combined** corpus — the original 50,022 text-bearing comments plus the 1,267 new ones (51,289 total) — so the shape of the pattern can be checked directly against the original-only heatmaps already in this doc, not just the two headline topics above.
+
+![Topic invocation rate by commenter type — combined](../outputs/classification_results/figures/topic_by_commenter_type_combined.png)
+
+Raw source: [`topic_by_commenter_type_combined.csv`](../outputs/classification_results/topic_by_commenter_type_combined.csv). Compare directly against the original-only version above (`topic_by_commenter_type_recoded.png`) — same axes, same scale.
+
+**Consistency check, cell by cell**: [`topic_by_commenter_type_original_vs_combined_diff.csv`](../outputs/classification_results/topic_by_commenter_type_original_vs_combined_diff.csv) computes original-pct minus combined-pct for every (commenter type × topic) cell. Across all 60 cells: **max shift 1.82 percentage points, mean absolute shift 0.30pp, zero cells shift by ≥2pp**, and only 4 of 60 shift by ≥1pp at all (all four are `organization`-type cells — expected, since that group is smallest (n=273 originally) and most sensitive to a handful of new comments). **The pattern is consistent** — adding the post-deadline batch does not change which topics dominate for which commenter type.
+
+The oppose-only and support-only splits tell the same story. Most notably, the support-only heatmap's known "four-topic block" — Mid-award termination, E-Verify mandate, OMB oversight, and Waste/fraud/abuse protections all landing within a point of each other for individual supporters (originally ~6.8% each, attributed to the single dominant 2,383-copy pro-rule form letter) — **reproduces intact in the combined data** (6.64%, 6.61%, 6.65%, 6.72% respectively):
+
+![Topic invocation rate by commenter type — combined, support only](../outputs/classification_results/figures/topic_by_commenter_type_combined_support.png)
+
+Raw sources: [`topic_by_commenter_type_combined_oppose.csv`](../outputs/classification_results/topic_by_commenter_type_combined_oppose.csv), [`topic_by_commenter_type_combined_support.csv`](../outputs/classification_results/topic_by_commenter_type_combined_support.csv).
+
+**Same topic-19 caveat as above applies here too** (footnoted directly on each figure) — don't read the "OMB oversight" row's shift as meaningful, for the same methodology-artifact reason.
+
 ### What this update does and doesn't do
 
 - Does **not** modify `comments_raw.csv`, `classification_results.csv`, `classification_results_combined.csv`, `classification_joined_raw.csv`, `classification_joined_with_attachments.csv`, or `classification_joined_final.csv` — every number in every section above this one is exactly as it was before this update.
 - Does **not** merge the 1,267 new comments into the main `comments_latest.rds`/pipeline — they live in their own parallel files (`data/processed/new_comments_latest.rds`, `new_comments_with_stance_v2.csv`) pending a decision on whether/how to fold them into the main corpus.
+- Does **not** overwrite the original heatmaps (`topic_by_commenter_type_recoded.png` etc.) — `R/23_combined_topic_heatmaps.R` writes new `*_combined*` files alongside them.
 - **TODO**: if the new comments are later merged into `comments_raw.csv`, this batch would need to be reclassified with the *original* `codebook_hypotheses.json` (or the whole corpus reclassified with v2) to keep one consistent scheme end to end — right now old and new comments are classified under two different topic-19/20 definitions, which is fine for this exploratory comparison but not for a final combined dataset.
