@@ -21,6 +21,37 @@ Verified by loading it (`R` / `readr`), not just from the header row:
 - 8 rows have an empty `Comment` field, and none of those 8 overlap with the has-attachment set — i.e., 8 genuinely content-less rows, separate from the "see attached" pattern.
 - Normalizing `Comment` (lowercase, whitespace-collapsed) and counting exact matches: **44,227 distinct texts out of 51,055 rows** — roughly 13% of comments are exact-duplicate campaign submissions. The single most-repeated text (a pro-rule form letter on grant oversight/fraud prevention) appears **2,383 times**; "see attached file(s)" appears 767 times; the largest anti-rule form letter appears 358 times, with two more opposition form letters at 228 each. This is real, large-scale organized-campaign activity on both sides, not a hypothetical — see [`docs/CODEBOOK.md`](CODEBOOK.md) and the README's "Known complications" section, both written before this evidence was in hand.
 
+## The final export (added 2026-09-23): `Public-comments_12Sept2026_FINAL.csv`
+
+`data/raw/Public-comments_12Sept2026_FINAL.csv` is the final regulations.gov bulk export (2026-09-12) and is now the primary data source. It was used by `python/OMB-rule-stance-analysis_v4.ipynb` and `_v5.ipynb`; see `CLASSIFICATION_RESULTS.md`'s "Final-docket re-run". Verified by loading it with pandas:
+
+- **Same columns, in the same order, as `comments_raw.csv`.** The field mapping below applies unchanged.
+- **167,874 rows**: 167,872 `Public Submission` rows on `OMB-2026-0034-0001`, plus 2 `Supporting & Related Material` rows with a blank `Comment on Document ID`. The 2 extra rows are OMB's own analyses, not comments: `OMB-2026-0034-0006` (Regulatory Flexibility Act analysis) and `-0038` (Regulatory Impact Analysis). The notebook counts them in its 167,874 denominator. Filter on `Document Type` if you need public comments only.
+- It is a strict superset of `comments_raw.csv` (all 51,045 unique ids) and of `comments_new_20260714T151838Z.csv` (all 1,267).
+- 52 rows are withdrawn (vs. 8 in the snapshot). 54 have an empty `Comment`. 8,624 have an attachment. 4,517 are "see attached" stubs.
+- `City`, `State/Province`, `Zip/Postal Code`, `Country`, `Duplicate Comments`, `Category` and `Government Agency` are still **entirely empty**.
+- **The same 10 duplicated Document IDs** (`OMB-2026-0034-19395` through `-19404`) are still present; see the known issue below. No new duplicates appeared.
+- 141,434 distinct normalized texts, excluding empty rows and "see attached" stubs. 15.8% of text-bearing comments share their exact text with another comment. The largest form letter (pro-rule) has 3,801 copies, and the largest opposition letter has 856.
+
+Output files of the v4 notebook, under `data/processed/final_run/` (gitignored):
+
+| File | One row per | Key columns |
+| --- | --- | --- |
+| `unique_texts_for_stance.csv` | distinct text | `text_hash`, `comment_text`, `n_comments_with_this_text`, `example_comment_id` |
+| `stance_classifications_openai.csv` | distinct text | `text_hash`, `n_comments_with_this_text`, `rule_stance`, `topic1_stance` … `topic20_stance` (`support`/`oppose`/`mixed`/`not_invoked`) |
+| `attachment_manifest.csv` | attachment file | `comment_id`, `text_hash`, `url`, `ext`, `local_name` (file in `data/raw/attachments_final/`) |
+| `attachment_texts.csv` | attachment file | `comment_id`, `text_hash`, `attachment_text`, `ext`, `char_count` |
+| `attachment_classifications.csv` | attachment file with >50 chars | `comment_id`, `text_hash`, `rule_stance`, `topic*_stance`; several rows per comment possible, and the notebook keeps the longest |
+| `attachment_download_failures.csv` | failed download | `comment_id`, `url`, `error` (8 rows, all HTTP 403) |
+
+Output files of the v5 notebook (`python/OMB-rule-stance-analysis_v5.ipynb`, corrected attachment step, the headline run since 2026-09-30) are under `data/processed/final_run_v5/` (gitignored). They have the same names and columns. `unique_texts_for_stance.csv` and `stance_classifications_openai.csv` are identical to v4's. The attachment files cover every comment with an attachment: 12,053 files on 8,624 comments, 10,880 classified rows on 8,065 comments, and 11 failed downloads (all HTTP 403). `local_name` refers to `data/raw/attachments_final_v5/`, which was not delivered. One more file, `comment_labels.csv`, is written by `python/final_run_labels.py` (pass `v4` to write it under `final_run/` instead):
+
+| File | One row per | Key columns |
+| --- | --- | --- |
+| `comment_labels.csv` | row of the final export (167,874) | `comment_id`, `Document Type`, `Posted Date`, `text_hash`, `commenter_type` (R/00 rule), `org_subtype` (notebook keyword rule; organizations only), `has_attachment`, `attachment_status` (`classified` / `no_text_extracted` / `download_failed`; blank without an attachment), `stance_source` (`comment_text` / `attachment_fill` / `attachment_replaces_unclear` / `unclassified`), `text_rule_stance`, `attach_rule_stance`, final `rule_stance`, `topic1_stance` … `topic20_stance` |
+
+`text_hash` is the first 16 hex characters of SHA-1 over `Comment`, lowercased with whitespace collapsed. This **differs from `R/04`'s `text_hash`** (`digest::digest(algo = "md5")`), so hash values don't match across the two runs even though the normalization idea is the same. Join the runs on `comment_id`, as `python/final_run_posting_period.py` does, not on `text_hash`.
+
 ## Field mapping: CSV (Title Case) → API attribute (camelCase)
 
 The `R/` pipeline (`get_comment_details()`) targets the regulations.gov v4

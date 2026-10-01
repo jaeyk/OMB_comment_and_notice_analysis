@@ -23,9 +23,11 @@ Analysis of public comments submitted on [regulations.gov](https://www.regulatio
 
 This is a live docket — the comment count grows until the 2026-07-13 deadline, so any analysis must record the **snapshot date** and comment count it was run against (see Reproducibility below).
 
+> **Update (2026-09-23): the final docket export supersedes `comments_raw.csv` as the primary data source.** OMB kept posting comments long after the deadline. The final regulations.gov export (`data/raw/Public-comments_12Sept2026_FINAL.csv`, exported 2026-09-12) has **167,874 rows**, and a full re-run on it is now this project's headline analysis. See "Final-docket re-run" under Classification pipeline below. Everything that follows about `comments_raw.csv` (51,055 rows, 2026-07-09 snapshot) is kept as the record of the earlier snapshot analysis.
+
 ## Data acquisition
 
-**Primary raw data source: `data/raw/comments_raw.csv`** — the official regulations.gov bulk export (51,055 rows, one per comment, Title-Case columns), provided directly rather than pulled by the pipeline below. Field-by-field documentation and how it maps to the API schema the `R/` scripts target: [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIONARY.md). That doc also has real numbers on campaign/form-letter activity in this docket (13% of comments are exact-duplicate submissions; largest form letter appears 2,383 times) that are relevant to both tasks below.
+**Earlier primary raw data source: `data/raw/comments_raw.csv`** (superseded by the final export, see the update above) — the official regulations.gov bulk export (51,055 rows, one per comment, Title-Case columns), provided directly rather than pulled by the pipeline below. Field-by-field documentation and how it maps to the API schema the `R/` scripts target: [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIONARY.md). That doc also has real numbers on campaign/form-letter activity in this docket (13% of comments are exact-duplicate submissions; largest form letter appears 2,383 times) that are relevant to both tasks below.
 
 Comments were *also* pulled via the [`regulationsdotgov`](https://github.com/judgelord/regulationsdotgov) R package ([docs](https://judgelord.github.io/regulationsdotgov/)), which wraps the regulations.gov API in a hierarchy mirroring the site's own structure (agency → docket → document → comments → comment detail), as an independent cross-check and because it's the tool of record for future re-pulls (e.g. catching comments filed after this CSV was generated, up to the 2026-07-13 deadline). **`R/03` (full comment-text fetch) does not currently work** — see the bug noted below and detailed in `docs/DATA_DICTIONARY.md`. `R/01`–`R/02` (document/comment-ID resolution) do work and were used to confirm the CSV's completeness (51,050 vs. 51,055 rows, consistent with the snapshot-time difference). The extraction pipeline is implemented in [`R/`](R/):
 
@@ -153,6 +155,32 @@ A targeted backfill, not a full re-run: of the 1,395 raw comments `classificatio
 
 **Combined topic × commenter-type heatmaps** (`R/23_combined_topic_heatmaps.R`, see `docs/CLASSIFICATION_RESULTS.md` for the figures): rebuilding the full topic-invocation heatmap over all 51,289 comments (original + new) and diffing it cell-by-cell against the original-only version shows the pattern is consistent — max shift 1.82 percentage points across all 60 (topic × commenter-type) cells, mean absolute shift 0.30pp, none shifting by ≥2pp. Adding the post-deadline batch doesn't change which topics dominate for which commenter type.
 
+### Final-docket re-run (167,874 comments, added 2026-09-23)
+
+Betsy Pleasants re-ran the full classification on the **final regulations.gov export** (`data/raw/Public-comments_12Sept2026_FINAL.csv`, exported 2026-09-12). It has 167,874 rows: 167,872 public submissions plus 2 supporting-material documents, posted 2026-05-29 through 2026-08-17. It is a strict superset of both earlier inputs: every id in `comments_raw.csv` and in the 1,267-comment post-deadline batch is in it. About 107k comments were posted in August, after the deadline, as OMB worked through its posting backlog (see `docs/DATA_OVERVIEW.md`'s Table 2 update).
+
+The run is a single notebook, [`python/OMB-rule-stance-analysis_v4.ipynb`](python/OMB-rule-stance-analysis_v4.ipynb), rather than the R → Python → R handoff above. It uses the same method (`gpt-5-mini`, structured output, one call per distinct text) with `python/codebook_hypotheses_v2.json`'s 20 topics. It also downloads and classifies the attachments of every "see attached" comment (4,384 comments recovered, up from the 262 `unclear`-only backfill above), and it adds a national-vs-institution organization split, coordination signals, and a supporters-vs-opponents argument contrast. Full write-up: the "Final-docket re-run" section of [`docs/CLASSIFICATION_RESULTS.md`](docs/CLASSIFICATION_RESULTS.md).
+
+**Corrected attachments (v5, added 2026-09-30).** v4 read attachments only for comments whose text *starts* with "see attached", so 1,736 "Please see attached…" comments were left `unclear`. Betsy's [`python/OMB-rule-stance-analysis_v5.ipynb`](python/OMB-rule-stance-analysis_v5.ipynb) re-ran only the attachment step. It reads the attachments of every comment that has one, and lets an attachment's label replace an `unclear` text label. The comment-text classifications are identical to v4's. **v5 is the headline run.** Its main effect is on organizations: 84.7% oppose and 2.5% unclear, against 67.2% and 24.0% in v4. 79 comments whose attachments are scans stay `unclear`, because we decided not to OCR them. Details: the v5 section of `docs/CLASSIFICATION_RESULTS.md` and section 5 of [`data_update.md`](data_update.md).
+
+| Stance | Raw comments (n=167,687 classified) | Distinct texts (n=141,728) |
+| --- | --- | --- |
+| oppose | 94.06% | 96.30% |
+| support | 3.34% | 1.03% |
+| unclear | 2.01% | 2.18% |
+| mixed | 0.59% | 0.49% |
+
+Sources (v5): [`stance_summary_latest.csv`](outputs/final_run_v5/stance_summary/stance_summary_latest.csv) and [`per_topic_table_latest.csv`](outputs/final_run_v5/theme_summary/per_topic_table_latest.csv). The v4 equivalents are under `outputs/final_run/`.
+
+**Reading this**:
+
+- **The new run replicates the old one.** On the original 51k comments, the two runs agree on 98.89% of rule-level labels (49,453 / 50,006; 98.43% in v4). Most disagreements are oppose → unclear (291).
+- **Support fell from ~5.7% to 3.3% because of who was posted later, not because of reclassification.** The original 51k still show 5.69% support under the new run. The ~115k comments posted after 2026-07-14 show 2.32% ([`stance_by_posting_period.csv`](outputs/final_run_v5/stance_summary/stance_by_posting_period.csv), from `python/final_run_posting_period.py`).
+- **Support is mostly one form letter.** The single largest form letter (pro-rule, 3,801 copies) accounts for 68% of all support labels. On the distinct-text basis, support is 1%.
+- **On topics**: 18 of 20 topics are ≥96% oppose. Only two meet the notebook's "contested" rule (both sides ≥10%): topic 9 (E-Verify, 20% support) and topic 20 (waste, fraud, and abuse protections, 55% support). Topic 20's split is mostly a definitional artifact. 79% of the texts supporting it oppose the rule overall: commenters endorse anti-fraud *goals* while rejecting the rule.
+
+**Replicating**: bring your own OpenAI API key. None is distributed with this repo, and the notebook prompts for one if `OPENAI_API_KEY` isn't set in the environment or `.Renviron`. A full run costs API money (~141k + ~11k calls); set `SAMPLE` for a test first. Also `pip install datasketch`: without it, §9c silently skips near-duplicate detection, as happened in the delivered run. Put the export at `data/raw/Public-comments_12Sept2026_FINAL.csv` and run the notebook top to bottom from `python/`. Classification cells are resumable. Large per-text outputs go to `data/processed/final_run_v5/` (gitignored), and aggregate tables and figures go to `outputs/final_run_v5/` (tracked); v4 uses `final_run/`. Afterwards, `python python/final_run_labels.py` rebuilds per-comment labels, and the two `final_run_*.py` scripts rebuild the posting-period and snapshot-vs-remainder tables (pass `v4` for the v4 run).
+
 ## Objectives
 
 Three goals:
@@ -224,7 +252,10 @@ Full writeup of what's transferable from Carpenter et al. and what isn't (e.g., 
 ```text
 data/
   raw/
-    comments_raw.csv             # PRIMARY DATA SOURCE -- official regulations.gov bulk export, provided directly
+    Public-comments_12Sept2026_FINAL.csv  # PRIMARY DATA SOURCE (since 2026-09-23) -- final regulations.gov export, 167,874 rows
+    attachments_final/           # attachments of every "see attached" comment in the final export (v4 notebook, §5)
+    attachments_final_v5/        # attachments of every comment with one (v5 notebook, §5; not delivered, re-download to rerun)
+    comments_raw.csv             # earlier primary source -- 2026-07-09 snapshot export, 51,055 rows
     document_<stamp>.rds         # regulationsdotgov cross-check pulls + manifests (gitignored, see .gitignore)
     object_id_current.rds
     comments_meta_<stamp>.rds
@@ -244,6 +275,10 @@ data/
     unique_texts_for_stance_new.csv        # R/21 output -- R/05's logic scoped to just the post-deadline batch
     stance_classifications_openai_v2_new.csv  # python/classify_stance_openai_v2.py output, new batch only
     new_comments_with_stance_v2.rds/.csv   # R/22 output (full join, new batch only)
+    final_run/                             # v4 notebook's per-text files: unique_texts_for_stance, stance_classifications_openai,
+                                           #   attachment_{manifest,texts,classifications,download_failures}, review/, coordination_signals
+    final_run_v5/                          # v5 notebook's per-text files (same names; comment-text files identical to v4's)
+                                           #   + comment_labels.csv (python/final_run_labels.py: per-comment stance + stance_source)
   validation/                    # hand-coding sample + results (tracked, NOT gitignored -- small, documents validation)
     stance_validation_sample.csv       # R/07 output; human_stance/human_notes filled in by hand
     manifest.json                      # R/07's random seed + sampling parameters
@@ -276,6 +311,11 @@ python/                           # stance/theme classification (Goal 1/2) -- se
   classify_stance.py             # local NLI backend
   classify_stance_openai.py      # OpenAI (in-context) backend -- alternative, see README above
   classify_stance_openai_v2.py   # same as above, pointed at codebook_hypotheses_v2.json -- used for the post-deadline batch
+  OMB-rule-stance-analysis_v4.ipynb  # Betsy Pleasants's final-docket re-run (167,874 comments), end to end -- bring your own API key
+  OMB-rule-stance-analysis_v5.ipynb  # v4 with the attachment step fixed (reads every attachment; replaces `unclear`) -- headline run
+  final_run_labels.py            # per-comment labels for the v4 or v5 run + stance_source; shared by the two scripts below (no API calls)
+  final_run_posting_period.py    # stance by posting month/batch + agreement with the earlier run (no API calls; arg v4|v5)
+  final_run_snapshot_vs_remainder.py  # 51k snapshot vs. later-posted comments, same classifications (see data_update.md; arg v4|v5)
   requirements.txt                # local NLI backend deps (transformers, torch)
   requirements-openai.txt         # OpenAI backend deps (openai)
 misc/
@@ -299,6 +339,13 @@ outputs/                          # task 1/2 results, written by R/06
       topic_by_commenter_type_recoded.png
       topic_by_commenter_type_recoded_oppose.png
       topic_by_commenter_type_recoded_support.png
+  final_run/                      # final-docket re-run (v4 notebook) -- see docs/CLASSIFICATION_RESULTS.md
+    stance_summary/               # rule stance (raw + distinct), by commenter type, by org subtype, by posting period
+    theme_summary/                # per-topic stance tables, distinct-text and raw bases
+    figures/                      # fig1 rule stance, fig2 topic frequency, fig3 stance within topic
+    snapshot_vs_remainder/        # python/final_run_snapshot_vs_remainder.py output
+  final_run_v5/                   # same layout for the v5 notebook (corrected attachments) -- the headline numbers
+                                  #   stance_summary/ also has final_run_labels.py's *_repo.csv tables, stance_source.csv, unread_attachments.csv
 .Renviron.example                 # template for API key env vars (actual .Renviron gitignored)
 .gitignore                        # excludes .Renviron and data/{raw,processed} contents
 renv.lock                         # not yet generated — pinned R package versions, incl. regulationsdotgov commit SHA

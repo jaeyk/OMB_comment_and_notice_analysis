@@ -239,3 +239,214 @@ Raw sources: [`topic_by_commenter_type_combined_oppose.csv`](../outputs/classifi
 - Does **not** merge the 1,267 new comments into the main `comments_latest.rds`/pipeline — they live in their own parallel files (`data/processed/new_comments_latest.rds`, `new_comments_with_stance_v2.csv`) pending a decision on whether/how to fold them into the main corpus.
 - Does **not** overwrite the original heatmaps (`topic_by_commenter_type_recoded.png` etc.) — `R/23_combined_topic_heatmaps.R` writes new `*_combined*` files alongside them.
 - **TODO**: if the new comments are later merged into `comments_raw.csv`, this batch would need to be reclassified with the *original* `codebook_hypotheses.json` (or the whole corpus reclassified with v2) to keep one consistent scheme end to end — right now old and new comments are classified under two different topic-19/20 definitions, which is fine for this exploratory comparison but not for a final combined dataset.
+
+## Final-docket re-run: 167,874 comments (2026-09-18)
+
+**Update 2026-09-30:** the attachment numbers in this section (v4) are superseded by the corrected run in the next section, "Final-docket re-run, corrected attachments: notebook v5". This section stays as the record of v4.
+
+This supersedes both analyses above as the project's headline Goal 1/2 result. They stay as the record of the 2026-07-09 snapshot and the 2026-07-14 post-deadline batch. Nothing in the sections above was changed.
+
+**Why this exists**: OMB kept posting comments well after the 2026-07-13 deadline, clearing much of the "Comments Received" backlog (see `DATA_OVERVIEW.md`'s Table 2 update). The final regulations.gov export, `data/raw/Public-comments_12Sept2026_FINAL.csv` (exported 2026-09-12), has 167,874 rows: 167,872 public submissions plus 2 supporting-material documents, posted 2026-05-29 through 2026-08-17. It is a strict superset of both earlier inputs (all 51,045 unique ids of `comments_raw.csv` and all 1,267 of `comments_new_20260714T151838Z.csv`). Betsy Pleasants re-ran the whole classification on it.
+
+### Run details for the final re-run
+
+- **Code**: [`python/OMB-rule-stance-analysis_v4.ipynb`](../python/OMB-rule-stance-analysis_v4.ipynb), a single notebook in place of the `R/04`→`R/05`→Python→`R/06` handoff. It ports the same logic: the `text_hash` normalization, dedup to distinct texts, and raw vs. distinct-text bases for Goal 1 vs. Goal 2. "v4, corrected build": an earlier version had a broken merge cell that silently reused a stale object and reported 51,468 rows. v4 rebuilds the merge and asserts the row count after every join. Its saved outputs confirm 167,874 rows in and out.
+- **Model / codebook**: `gpt-5-mini`, structured output, one call per distinct text. It uses `python/codebook_hypotheses_v2.json` (20 topics, with topics 19 and 20 defined natively; see the post-deadline section above). The prompt text still says "The 19 topics" while listing 20. That's cosmetic, since the schema lists all 20.
+- **Scope**: 167,820 text-bearing comments (54 empty). 4,517 are "see attached" stubs, and the remaining 163,303 comments collapse to **141,434 distinct texts**. All distinct texts were classified.
+- **Attachments**: for every "see attached" stub, all attached files were downloaded: 6,169 listed, 8 failed with 403, and 6,161 saved to `data/raw/attachments_final/`. Text was extracted from pdf/docx/txt/rtf (no OCR), leaving 5,943 files with more than 50 characters. Each was classified with the same prompt. When a comment had several attachments, the longest one's label was kept. **4,384 comments got their stance from an attachment.** That compares with 262 comments in the earlier `unclear`-only backfill.
+- **Coverage**: 163,303 stances from comment text + 4,384 from attachments + 187 unclassified (54 empty, 133 see-attached with no usable attachment text) = 167,874.
+- **Cost / tokens**: not recorded in the notebook's saved outputs, because the final execution resumed with 0 new calls.
+
+### Rule-level stance
+
+| Stance | Raw comments (n=167,687) | Distinct texts (n=141,728) |
+| --- | --- | --- |
+| oppose | 156,337 (93.23%) | 135,358 (95.51%) |
+| support | 5,574 (3.32%) | 1,434 (1.01%) |
+| unclear | 4,984 (2.97%) | 4,417 (3.12%) |
+| mixed | 792 (0.47%) | 519 (0.37%) |
+
+Source: [`stance_summary_latest.csv`](../outputs/final_run/stance_summary/stance_summary_latest.csv). The distinct-text basis counts each `text_hash` once. That includes one row for the shared "see attached file(s)" hash, so attachment-recovered stances are nearly absent from this column.
+
+![Rule-level stance, raw vs. distinct](../outputs/final_run/figures/fig1_rule_stance_20260918T141200Z.png)
+
+**Support is mostly one form letter.** The most-copied text, "I support the Office of Management and Budget's proposed reforms to strengthen oversight…", has 3,801 copies, which is 68% of all 5,574 support labels. The largest opposition form letter has 856 copies. Overall, 15.8% of text-bearing comments share their exact text with at least one other comment (25,860 of 163,303), and 46 texts appear 50 or more times.
+
+### Is the new run consistent with the earlier one? Yes
+
+`python/final_run_posting_period.py` rebuilds per-comment labels from the notebook's saved classifications, with no API calls. Its totals match the notebook's within ±3 comments, due to the attachment tie-break. It then compares them against the earlier run's `classification_joined_final.csv` on the original 51k comments. The 10 duplicated Document IDs are excluded.
+
+- **Agreement: 98.43%** (49,220 / 50,006). The largest disagreement is oppose → unclear (511), followed by unclear → oppose (126) and oppose → mixed (42). Support ↔ oppose flips are rare (13 + 4).
+
+### Why support fell from ~5.7% to 3.3%: who got posted later, not reclassification
+
+| Batch | n | oppose | support | unclear | mixed |
+| --- | --- | --- | --- | --- | --- |
+| Original 51k snapshot (in `comments_raw.csv`) | 51,055 | 90.83% | 5.68% | 3.06% | 0.37% |
+| 1,267 post-deadline batch | 1,267 | 95.82% | 1.26% | 2.60% | 0.32% |
+| Posted after 2026-07-14 | 115,552 | 94.11% | 2.30% | 2.94% | 0.51% |
+
+| Posted month | n | oppose | support | unclear | mixed |
+| --- | --- | --- | --- | --- | --- |
+| 2026-05 | 104 | 93.27% | 1.92% | 1.92% | 0.96% |
+| 2026-06 | 44,032 | 90.18% | 6.33% | 3.09% | 0.35% |
+| 2026-07 | 16,292 | 95.83% | 1.20% | 2.52% | 0.41% |
+| 2026-08 | 107,446 | 93.92% | 2.41% | 2.99% | 0.53% |
+
+Source: [`stance_by_posting_period.csv`](../outputs/final_run/stance_summary/stance_by_posting_period.csv). Unclassified rows are included in n; the shares above omit that column, which is ≤0.14% except in May.
+
+The original snapshot's composition under the new run (5.68% support) is nearly the same as under the old run (5.77%). The drop in the headline number comes from the ~115k later-posted comments, which are less supportive (2.30%). "Posted" is the agency's posting date, not the submission date, so August reflects OMB's backlog processing, not when people wrote. This does confirm the earlier section's hypothesis that the pro-rule campaign was front-loaded: June, when the 3,801-copy letter was posted, is the only month above 2.5% support.
+
+Note that the 1,267-batch's `unclear` rate falls from 5.92% (v2 script, no attachments) to 2.60% here. That's consistent with attachment recovery resolving most of that batch's "see attached" stubs.
+
+### Stance by commenter type and organization subtype
+
+| Commenter type | n | oppose | support | mixed | unclear |
+| --- | --- | --- | --- | --- | --- |
+| individual | 163,394 | 93.99% | 3.35% | 0.27% | 2.39% |
+| organization | 3,002 | 67.22% | 2.90% | 5.93% | 23.95% |
+| anonymous | 1,291 | 57.86% | 1.16% | 13.01% | 27.96% |
+
+| Org subtype | n | oppose | support | mixed | unclear |
+| --- | --- | --- | --- | --- | --- |
+| institution | 1,917 | 69.38% | 3.18% | 6.26% | 21.18% |
+| national | 875 | 63.66% | 2.51% | 5.37% | 28.46% |
+| unknown | 210 | 62.38% | 1.90% | 5.24% | 30.48% |
+
+Sources: [`stance_by_commenter_type_20260918T141200Z.csv`](../outputs/final_run/stance_summary/stance_by_commenter_type_20260918T141200Z.csv), [`stance_by_org_subtype_20260918T141200Z.csv`](../outputs/final_run/stance_summary/stance_by_org_subtype_20260918T141200Z.csv). Organizations' `unclear` rate was 37.65% in a 2026-09-16 run before attachments were merged, and 23.95% after. The earlier finding that organizational "unclear" is mostly unextracted-attachment boilerplate (see "Organization 'unclear' comments, read individually" above) holds up at scale.
+
+**Caveats on these two tables**:
+
+- `commenter_type` here comes from `Organization Name` / `First Name` / `Last Name` only, the same rule as `R/11`. It is **not** `R/13`'s hand-built 10-type org taxonomy. `data/processed/commenter_classification.csv` still covers only the original 51,055 comments, and the 2,600+ organizations new since then haven't been typed.
+- The notebook adds a national-body vs. single-institution split (§9b), inferred from keyword rules on the organization name. **1,784 of 3,023 organizations were flagged low-confidence and haven't been hand-reviewed**, because no corrected `org_subtype_for_review.csv` exists. Treat the national-vs-institution gap as suggestive only.
+
+### Theme × stance (20 topics, distinct-text basis)
+
+| # | Topic | Invoking texts | Support | Oppose | Mixed | Reading |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Political control of grant awards | 103,325 | 0.1% | 99.9% | 0.0% | leans oppose |
+| 2 | Peer review loses binding status | 57,509 | 1.0% | 99.0% | 0.0% | leans oppose |
+| 19 | OMB oversight | 47,399 | 1.8% | 97.9% | 0.3% | leans oppose |
+| 4 | Mid-award grant termination | 39,034 | 1.1% | 98.9% | 0.0% | leans oppose |
+| 16 | Program goals must align with administration policies | 25,225 | 0.6% | 99.2% | 0.2% | leans oppose |
+| 6 | International collaboration limits | 23,002 | 0.7% | 99.1% | 0.2% | leans oppose |
+| 5 | DEI and gender research restrictions | 19,723 | 1.5% | 98.5% | 0.0% | leans oppose |
+| 14 | Public communication restricted | 16,688 | 0.1% | 99.9% | 0.0% | leans oppose |
+| 11 | Conference attendance pre-approval | 14,391 | 0.2% | 99.7% | 0.1% | leans oppose |
+| 13 | Publication costs presumptively unallowable | 13,996 | 0.3% | 99.5% | 0.2% | leans oppose |
+| 8 | Organizational affiliation disqualification | 11,381 | 0.5% | 99.5% | 0.0% | leans oppose |
+| 20 | Waste, fraud, and abuse protections | 11,118 | 56.1% | 38.8% | 5.1% | **contested** |
+| 12 | Professional membership restrictions | 6,365 | 0.4% | 99.6% | 0.1% | leans oppose |
+| 15 | Issue advocacy prohibition | 6,363 | 3.3% | 96.6% | 0.1% | leans oppose |
+| 18 | Nonprofit eligibility restrictions | 5,489 | 1.7% | 98.3% | 0.0% | leans oppose |
+| 3 | "Gold standard science" undefined test | 3,926 | 3.4% | 96.4% | 0.3% | leans oppose |
+| 7 | Domestic-first research framework | 2,087 | 2.7% | 96.8% | 0.5% | leans oppose |
+| 10 | OMB direct binding authority | 1,727 | 1.2% | 98.7% | 0.1% | leans oppose |
+| 17 | Funding opportunity posting exemptions | 1,316 | 1.4% | 98.5% | 0.1% | leans oppose |
+| 9 | E-Verify mandate | 671 | 24.6% | 74.1% | 1.3% | **contested** |
+
+Sources: [`per_topic_table_latest.csv`](../outputs/final_run/theme_summary/per_topic_table_latest.csv) (distinct texts) and [`per_topic_table_raw_20260918T141200Z.csv`](../outputs/final_run/theme_summary/per_topic_table_raw_20260918T141200Z.csv) (raw comments). "Contested" is the notebook's rule: at least 2 texts on each side and each side at least 10%.
+
+![Topic frequency, raw vs. distinct](../outputs/final_run/figures/fig2_topic_freq_20260918T141200Z.png)
+
+![Stance within each topic, raw vs. distinct](../outputs/final_run/figures/fig3_stance_by_topic_20260918T141200Z.png)
+
+**Reading this**:
+
+- **Topic 20's "contested" label is mostly a definitional artifact.** Of the distinct texts that support topic 20, 79% oppose the rule overall (4,893 of 6,195 in the text classifications). Commenters endorse the *goal* of fraud protection while rejecting the rule as the way to get it. A topic-level "support" here doesn't mean support for the rule's provision. Consider rewording topic 20's hypothesis in `codebook_hypotheses_v2.json` so its stance means the provision, as the other topics do.
+- **Topic 9 (E-Verify) is the one substantively divided topic**, but it's rare (671 texts).
+- **Topic 19's breadth problem from the post-deadline section is confirmed at scale.** It is the 3rd most-invoked topic (47,399 texts). That fits the concern that its v2 wording catches generic opposition to "OMB's rule" rather than a distinct argument about oversight.
+
+### Other notebook outputs, not carried into the repo
+
+- **Coordination signals (§9c)**: 19,995 comments (11.9%) have at least one signal: 19,086 are in an exact-duplicate cluster of 50 or more, and 3,197 are part of a sequential-ID burst. Near-duplicate (MinHash) detection **did not run** because `datasketch` wasn't installed in Betsy's environment. The per-text `coordination_signals.csv` wasn't included with the delivered files.
+- **Review exports (§13)**: an xlsx and html listing all 141,434 texts, with 1,968 flagged as suspect (e.g. `unclear` on a text copied 50+ times, or rule-level stance contradicting every topic stance). Not included with the delivered files. Rerun §13 to regenerate them under `data/processed/final_run/review/`.
+- **Subgroup argument contrast (§15)**: "Fightin' Words" log-odds terms, representative comments, and LLM-synthesized arguments for supporters vs. opponents on the top-5 topics. Not included with the delivered files.
+
+### Known limitations
+
+- **Fixed in v5 (next section).** "See attached" detection only matches comment text that *starts* with "see attach…". A comment with some webform text *and* a substantive attachment is classified on the webform text alone. The export has 8,624 comments with attachments, while only 4,517 are stubs. Attachments were downloaded for just 4,503 comments. Notably, **1,736 comments classified `unclear` have an attachment that was never downloaded**, mostly "Please see attached…" text (1,477 in the post-snapshot remainder, 682 from organizations). Widening the regex and re-running §5–§9 for these would recover most of them. See `data_update.md`.
+- Attachments that are images or wpd/xlsx files weren't read (no OCR).
+- The 10 duplicated Document IDs (see `DATA_DICTIONARY.md`) are still present in the final export. The notebook merges on `text_hash` first, which is safe, and uses `comment_id` only for the attachment join.
+- No new hand-validation was done for this run. `R/07`/`R/08`'s validation sample was drawn from the 51k snapshot, so the 98.4% agreement with the earlier run is consistency, not accuracy.
+
+## Final-docket re-run, corrected attachments: notebook v5 (2026-09-25)
+
+This supersedes the v4 numbers in the section above wherever attachments matter, which means stance overall, by commenter type and by organization subtype. The v4 section stays as the record of that run. Plain-language summary: `data_update.md`, section 5.
+
+### What changed from v4
+
+Betsy Pleasants re-ran only the attachment step, in [`python/OMB-rule-stance-analysis_v5.ipynb`](../python/OMB-rule-stance-analysis_v5.ipynb). The comment-text classifications (`stance_classifications_openai.csv`, 141,434 texts) are identical to v4's, so no comment text was re-classified.
+
+- **Which attachments are read**: every comment with an attachment file (`has_attachment`: 8,624 comments, 12,053 files), not just comments whose text starts with "see attached". 11 files failed (HTTP 403, 7 comments). Text was extracted from pdf/docx/txt/rtf only. Images, wpd and xlsx files were skipped, and there was no OCR. 10,881 files gave more than 50 characters, and 10,880 were classified, covering 8,065 comments. On the 4,384 comments both runs read, the attachment labels agree 99.7%.
+- **How an attachment label is used**: it fills a blank text label (as in v4) **and replaces an `unclear` text label**, along with all topic labels. The longest attachment's label is kept, as before.
+- **Coverage**: 161,646 stances from comment text + 4,384 from an attachment (blank text label) + 1,657 from an attachment (replacing `unclear`) + 187 unclassified = 167,874.
+- **Paths**: per-text files are in `data/processed/final_run_v5/` (gitignored), and aggregates and figures in `outputs/final_run_v5/`. The notebook as delivered hard-coded an OpenAI key and local paths. Both were removed on 2026-09-30, and the notebook now reads the key from the environment or `.Renviron`, as v4 does.
+- **Per-comment labels outside the notebook**: [`python/final_run_labels.py`](../python/final_run_labels.py) rebuilds them from the saved files for either run (`v4` or `v5`), with no API calls. It adds `stance_source` (`comment_text` / `attachment_fill` / `attachment_replaces_unclear` / `unclassified`) and `attachment_status`. It writes `data/processed/final_run_v5/comment_labels.csv`. Its v5 totals match the notebook's exactly. `final_run_posting_period.py` and `final_run_snapshot_vs_remainder.py` now use it and take `v4` or `v5` as an argument (default `v5`).
+
+### Rule-level stance (v5)
+
+| Stance | Raw comments (n=167,687) | Distinct texts (n=141,728) |
+| --- | --- | --- |
+| oppose | 157,725 (94.06%) | 136,482 (96.30%) |
+| support | 5,603 (3.34%) | 1,459 (1.03%) |
+| unclear | 3,374 (2.01%) | 3,090 (2.18%) |
+| mixed | 985 (0.59%) | 697 (0.49%) |
+
+Source: [`stance_summary_latest.csv`](../outputs/final_run_v5/stance_summary/stance_summary_latest.csv).
+
+![Rule-level stance, raw vs. distinct (v5)](../outputs/final_run_v5/figures/fig1_rule_stance_20260925T222901Z.png)
+
+Opposition rises 0.8 points and `unclear` falls by a third. Support is unchanged (3.34%), and the 3,801-copy pro-rule form letter is still 68% of it. **Agreement with the earlier run** on the original 51k comments rises to **98.89%** (49,453 / 50,006). Most of v4's oppose → unclear disagreements (511 → 291) were unread attachments.
+
+### Stance by posting period (v5)
+
+| Batch | n | oppose | support | unclear | mixed |
+| --- | --- | --- | --- | --- | --- |
+| Original 51k snapshot | 51,055 | 91.26% | 5.69% | 2.59% | 0.40% |
+| 1,267 post-deadline batch | 1,267 | 96.37% | 1.26% | 2.05% | 0.32% |
+| Posted after 2026-07-14 | 115,552 | 95.12% | 2.32% | 1.75% | 0.67% |
+
+| Posted month | n | oppose | support | unclear | mixed |
+| --- | --- | --- | --- | --- | --- |
+| 2026-05 | 104 | 94.23% | 1.92% | 0.96% | 0.96% |
+| 2026-06 | 44,032 | 90.57% | 6.35% | 2.66% | 0.37% |
+| 2026-07 | 16,292 | 96.41% | 1.21% | 1.90% | 0.45% |
+| 2026-08 | 107,446 | 94.97% | 2.43% | 1.76% | 0.70% |
+
+Source: [`stance_by_posting_period.csv`](../outputs/final_run_v5/stance_summary/stance_by_posting_period.csv). Support by period is unchanged from v4, so the "who got posted later" explanation stands.
+
+### Stance by commenter type and organization subtype (v5)
+
+| Commenter type (R/00 rule) | n | oppose | support | mixed | unclear |
+| --- | --- | --- | --- | --- | --- |
+| individual | 123,688 | 93.63% | 4.19% | 0.25% | 1.93% |
+| anonymous | 40,997 | 96.03% | 0.79% | 0.95% | 2.23% |
+| organization | 3,002 | **84.68%** | 3.36% | **9.46%** | **2.50%** |
+
+| Org subtype | n | oppose | support | mixed | unclear |
+| --- | --- | --- | --- | --- | --- |
+| institution | 1,917 | 84.61% | 3.70% | 9.23% | 2.45% |
+| national | 875 | 84.91% | 2.97% | 9.49% | 2.63% |
+| unknown | 210 | 84.29% | 1.90% | 11.43% | 2.38% |
+
+Sources: [`stance_by_commenter_type_repo.csv`](../outputs/final_run_v5/stance_summary/stance_by_commenter_type_repo.csv) and [`stance_by_org_subtype_repo.csv`](../outputs/final_run_v5/stance_summary/stance_by_org_subtype_repo.csv), from `final_run_labels.py`. The notebook's own [`stance_by_commenter_type_20260925T222901Z.csv`](../outputs/final_run_v5/stance_summary/stance_by_commenter_type_20260925T222901Z.csv) uses its blank-name rule for "anonymous" (1,291 rows) and puts `anon*` names under individual. Its organization row is identical.
+
+- **Organizations' `unclear` falls from 23.95% to 2.50%.** The v4 figure was unread attachments, so organizations are not unusually ambivalent. They oppose at 85%, against 94% for individuals. The gap is mostly `mixed` (9.5% vs. 0.3%), which hasn't been hand-checked.
+- **The national-vs-institution gap disappears** (84.9% vs. 84.6% oppose). v4's gap (63.7% vs. 69.4%) came from national bodies' letters being more often unread. The subtype is still keyword-based and unreviewed (see the v4 caveats).
+- **Organizations' topic emphasis sharpens.** In the comments posted after the snapshot, 67.7% of organization comments raise mid-award termination (topic 4), against 36.2% of individuals (v4: 48.5%). For organizations it now edges out topic 1 (58.1%). Source: [`topics_by_commenter_type.csv`](../outputs/final_run_v5/snapshot_vs_remainder/topics_by_commenter_type.csv).
+
+### Theme × stance (v5)
+
+Every topic's support and oppose shares are within one point of v4, except topic 9 (E-Verify): 839 invoking texts (671 in v4), with support falling from 24.6% to 20.4%. Topics 9 and 20 (55.3% support) are still the only "contested" topics, and the v4 reading of both still applies. Invocation counts rise 1–8% for most topics, and topics 10 and 7 rise most (+19% and +9%). Source: [`per_topic_table_latest.csv`](../outputs/final_run_v5/theme_summary/per_topic_table_latest.csv).
+
+![Topic frequency (v5)](../outputs/final_run_v5/figures/fig2_topic_freq_20260925T222901Z.png)
+
+![Stance within each topic (v5)](../outputs/final_run_v5/figures/fig3_stance_by_topic_20260925T222901Z.png)
+
+### Known limitations (v5)
+
+- **Scanned attachments are not read (no OCR, by decision on 2026-09-30).** 552 comments' attachments gave no extractable text: image-only PDFs, PNG/JPG scans, and WordPerfect files, all 0–46 characters. Another 7 comments' downloads failed with HTTP 403. Of these 559 comments, **79 stay `unclear`** (55 anonymous, 17 organizations, 7 individuals) and 124 stay unclassified. The other 356 keep their text label. Together that is 0.12% of comments, so no headline figure moves by more than about 0.1 point. The list is in [`unread_attachments.csv`](../outputs/final_run_v5/stance_summary/unread_attachments.csv).
+- **Attachments override only `unclear` or missing text labels.** For the 2,024 comments whose text already says oppose, support or mixed and whose attachment was also classified, the attachment is ignored. Their topics raised only in the attachment are not counted. Re-tabulating those would need no API calls; it hasn't been done.
+- The coordination-signal, review-export and subgroup-argument outputs (§9c, §13, §15) were not delivered with v5 either. The delivery held only earlier timestamped summary tables and figures besides the 2026-09-25 ones.
+- The other v4 limitations still apply: no new hand-validation, unreviewed org subtypes, the 10 duplicated Document IDs, and topic 20's definitional artifact.
