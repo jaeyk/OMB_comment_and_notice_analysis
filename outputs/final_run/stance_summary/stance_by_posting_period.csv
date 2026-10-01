@@ -1,0 +1,8 @@
+grouping,group,n,pct_oppose,pct_support,pct_unclear,pct_mixed,pct_unclassified
+posted_month,2026-05,104,93.27,1.92,1.92,0.96,1.92
+posted_month,2026-06,44032,90.18,6.32,3.09,0.35,0.06
+posted_month,2026-07,16292,95.83,1.2,2.52,0.41,0.03
+posted_month,2026-08,107446,93.93,2.41,2.99,0.53,0.14
+batch,"1,267 post-deadline batch",1267,95.82,1.26,2.6,0.32,0.0
+batch,original 51k snapshot,51055,90.83,5.68,3.06,0.38,0.06
+batch,posted after 2026-07-14,115552,94.11,2.3,2.93,0.51,0.14

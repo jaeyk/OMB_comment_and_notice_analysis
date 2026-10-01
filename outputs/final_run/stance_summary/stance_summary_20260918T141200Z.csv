@@ -1,0 +1,9 @@
+stance,n,pct,basis
+oppose,156337,93.23,raw_comments
+support,5574,3.32,raw_comments
+unclear,4984,2.97,raw_comments
+mixed,792,0.47,raw_comments
+oppose,135358,95.51,distinct_texts
+unclear,4417,3.12,distinct_texts
+support,1434,1.01,distinct_texts
+mixed,519,0.37,distinct_texts

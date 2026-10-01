@@ -1,0 +1,7 @@
+part,commenter_type,n,pct_oppose,pct_support,pct_unclear,pct_mixed
+snapshot,anonymous,11682,96.47,0.78,2.23,0.52
+snapshot,individual,38986,89.82,7.19,2.66,0.33
+snapshot,organization,358,85.75,3.07,6.98,4.19
+remainder,anonymous,29315,95.85,0.79,2.24,1.12
+remainder,individual,84702,95.39,2.8,1.59,0.22
+remainder,organization,2644,84.53,3.4,1.89,10.17

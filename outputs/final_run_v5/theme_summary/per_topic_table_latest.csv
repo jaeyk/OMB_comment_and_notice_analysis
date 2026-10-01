@@ -1,0 +1,21 @@
+topic_id,label,support,oppose,mixed,n_invoking,pct_support,pct_oppose,pct_mixed,contested,leaning
+1,Political control of grant awards,120,104152,22,104294,0.1,99.9,0.0,False,leans oppose
+2,Peer review loses binding status,561,57685,7,58253,1.0,99.0,0.0,False,leans oppose
+19,OMB oversight,888,47418,180,48486,1.8,97.8,0.4,False,leans oppose
+4,Mid-award grant termination,430,39682,23,40135,1.1,98.9,0.1,False,leans oppose
+16,Program goals must align with administration policies,161,25822,63,26046,0.6,99.1,0.2,False,leans oppose
+6,International collaboration limits,169,23270,54,23493,0.7,99.1,0.2,False,leans oppose
+5,DEI and gender research restrictions,304,19858,11,20173,1.5,98.4,0.1,False,leans oppose
+14,Public communication restricted,22,17038,8,17068,0.1,99.8,0.0,False,leans oppose
+11,Conference attendance pre-approval,35,14959,15,15009,0.2,99.7,0.1,False,leans oppose
+13,Publication costs presumptively unallowable,44,14496,24,14564,0.3,99.5,0.2,False,leans oppose
+20,"Waste, fraud, and abuse protections",6443,4498,705,11646,55.3,38.6,6.1,True,contested
+8,Organizational affiliation disqualification,58,11554,8,11620,0.5,99.4,0.1,False,leans oppose
+12,Professional membership restrictions,24,6750,6,6780,0.4,99.6,0.1,False,leans oppose
+15,Issue advocacy prohibition,212,6342,14,6568,3.2,96.6,0.2,False,leans oppose
+18,Nonprofit eligibility restrictions,100,5471,3,5574,1.8,98.2,0.1,False,leans oppose
+3,"""Gold standard science"" undefined test",138,3973,15,4126,3.3,96.3,0.4,False,leans oppose
+7,Domestic-first research framework,58,2204,16,2278,2.5,96.8,0.7,False,leans oppose
+10,OMB direct binding authority,30,2019,8,2057,1.5,98.2,0.4,False,leans oppose
+17,Funding opportunity posting exemptions,33,1382,3,1418,2.3,97.5,0.2,False,leans oppose
+9,E-Verify mandate,171,652,16,839,20.4,77.7,1.9,True,contested
